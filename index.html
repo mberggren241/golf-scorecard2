@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v4.2</title>
+  <title>Golf Scorecard & Stat Tracker v4.3</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1557,7 +1557,7 @@
     <div class="welcome-container">
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
-        <div class="welcome-ver">V4.2 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
+        <div class="welcome-ver">V4.3 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
       </div>
 
       <div class="welcome-nav-grid">
@@ -3465,7 +3465,9 @@
       document.getElementById('liveScReturnBtnTop').textContent = '◀ Back to Rounds';
       document.getElementById('liveScReturnBtnBot').textContent = '◀ Return to Saved Rounds';
       renderEditableScorecardTable();
+      closeModal('roundsModal');   // hide the Rounds list so the scorecard is what you see
       document.getElementById('liveScorecardModal').style.display = 'block';
+      document.getElementById('liveScorecardModal').scrollTop = 0;
     }
 
     function closeScorecardModal() {
@@ -4001,7 +4003,7 @@
 
       return {
         app: "golf-scorecard",
-        version: "4.2",
+        version: "4.3",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
