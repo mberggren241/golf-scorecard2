@@ -3667,7 +3667,7 @@
       }</tr>`;
 
       // Per-hole cells show the running over/under par; OUT / IN / TOT show the actual scores
-      const runParRow = `<tr class="live-sc-running"><td class="sticky-col">Over/Under Par for Round</td>${
+      const runParRow = `<tr class="live-sc-running"><td class="sticky-col">Over/Under</td>${
         buildRowCells((h, i) => `<td>${runningDiffs[i]}</td>`,
           outPlayedCount > 0 ? outScore : '', inPlayedCount > 0 ? inScore : '', totScoreDisplay, false)
       }</tr>`;
