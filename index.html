@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v4.4</title>
+  <title>Golf Scorecard & Stat Tracker v4.5</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1308,6 +1308,17 @@
       color: #1d4ed8 !important;
       font-weight: 900 !important;
     }
+    .live-sc-cancel-btn {
+      background: var(--danger);
+      color: #ffffff;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
     .live-sc-actions-bottom {
       display: flex;
       gap: 10px;
@@ -1557,7 +1568,7 @@
     <div class="welcome-container">
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
-        <div class="welcome-ver">V4.4 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
+        <div class="welcome-ver">V4.5 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
       </div>
 
       <div class="welcome-nav-grid">
@@ -1778,6 +1789,9 @@
           </button>
           <button type="button" class="live-sc-return-top" id="liveScReturnBtnTop" onclick="closeScorecardModal()">
             ◀ Return
+          </button>
+          <button type="button" class="live-sc-cancel-btn" id="liveScCancelBtnTop" style="display:none;" onclick="cancelActiveRound()">
+            ✕ Cancel Round
           </button>
         </div>
       </div>
@@ -3450,6 +3464,7 @@
 
       document.getElementById('liveScReturnBtnTop').textContent = '◀ Return';
       document.getElementById('liveScReturnBtnBot').textContent = '◀ Return to Hole-by-Hole';
+      setLiveScTopButtons(true);
       renderEditableScorecardTable();
       document.getElementById('liveScorecardModal').style.display = 'block';
     }
@@ -3464,10 +3479,32 @@
 
       document.getElementById('liveScReturnBtnTop').textContent = '◀ Back to Rounds';
       document.getElementById('liveScReturnBtnBot').textContent = '◀ Return to Saved Rounds';
+      setLiveScTopButtons(false);
       renderEditableScorecardTable();
       closeModal('roundsModal');   // hide the Rounds list so the scorecard is what you see
       document.getElementById('liveScorecardModal').style.display = 'block';
       document.getElementById('liveScorecardModal').scrollTop = 0;
+    }
+
+    // Top-right buttons: an in-progress round gets "Cancel Round"; a saved round being edited keeps Save / Back
+    function setLiveScTopButtons(isActiveRound) {
+      document.getElementById('liveScSaveBtnTop').style.display = isActiveRound ? 'none' : '';
+      document.getElementById('liveScReturnBtnTop').style.display = isActiveRound ? 'none' : '';
+      document.getElementById('liveScCancelBtnTop').style.display = isActiveRound ? '' : 'none';
+    }
+
+    // Throw away the round in progress (it is never saved to history) and go back to the main screen
+    function cancelActiveRound() {
+      if (!activeRound) return;
+      if (!confirm("Cancel this round?\n\nEverything entered for it will be discarded and it will NOT be saved to your history.")) return;
+      stopActiveGpsWatch();
+      activeRound = null;
+      activeHole = 1;
+      try { localStorage.removeItem(STORAGE_ACTIVE); } catch (e) {}
+      scorecardEditRound = null;
+      scorecardEditHistoryIdx = null;
+      closeModal('liveScorecardModal');
+      showScreen('welcomeScreen');
     }
 
     function closeScorecardModal() {
@@ -3667,7 +3704,7 @@
       }</tr>`;
 
       // Per-hole cells show the running over/under par; OUT / IN / TOT show the actual scores
-      const runParRow = `<tr class="live-sc-running"><td class="sticky-col">Over/Under Par for Round</td>${
+      const runParRow = `<tr class="live-sc-running"><td class="sticky-col">Over/Under</td>${
         buildRowCells((h, i) => `<td>${runningDiffs[i]}</td>`,
           outPlayedCount > 0 ? outScore : '', inPlayedCount > 0 ? inScore : '', totScoreDisplay, false)
       }</tr>`;
@@ -3998,7 +4035,7 @@
 
       return {
         app: "golf-scorecard",
-        version: "4.4",
+        version: "4.5",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
