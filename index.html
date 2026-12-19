@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v4.3</title>
+  <title>Golf Scorecard & Stat Tracker v4.4</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1557,7 +1557,7 @@
     <div class="welcome-container">
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
-        <div class="welcome-ver">V4.3 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
+        <div class="welcome-ver">V4.4 · SAFER SYNC + IMPORT CHECKS + AVERAGED GPS</div>
       </div>
 
       <div class="welcome-nav-grid">
@@ -3666,14 +3666,10 @@
         }, outPlayedCount > 0 ? outFw : '', inPlayedCount > 0 ? inFw : '', totFwDisplay, false)
       }</tr>`;
 
-      const runScoreRow = `<tr class="live-sc-running"><td class="sticky-col">Score for Round</td>${
-        buildRowCells((h, i) => `<td>${runningScores[i]}</td>`, '', '', totScoreDisplay, false)
-      }</tr>`;
-
-      const lastPlayedIdx = playedFlags.lastIndexOf(true);
-      const totDiffFinal = lastPlayedIdx >= 0 ? runningDiffs[lastPlayedIdx] : '';
+      // Per-hole cells show the running over/under par; OUT / IN / TOT show the actual scores
       const runParRow = `<tr class="live-sc-running"><td class="sticky-col">Over/Under Par for Round</td>${
-        buildRowCells((h, i) => `<td>${runningDiffs[i]}</td>`, '', '', totDiffFinal, false)
+        buildRowCells((h, i) => `<td>${runningDiffs[i]}</td>`,
+          outPlayedCount > 0 ? outScore : '', inPlayedCount > 0 ? inScore : '', totScoreDisplay, false)
       }</tr>`;
 
       const shot1ClubRow = `<tr class="live-sc-shot-hdr"><td class="sticky-col">Tee Shot (Club)</td>${
@@ -3707,7 +3703,6 @@
           ${puttsRow}
           ${girRow}
           ${fwRow}
-          ${runScoreRow}
           ${runParRow}
           ${shot1ClubRow}
           ${shot1YdsRow}
@@ -4003,7 +3998,7 @@
 
       return {
         app: "golf-scorecard",
-        version: "4.3",
+        version: "4.4",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
