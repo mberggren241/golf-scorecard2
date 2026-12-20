@@ -65,6 +65,7 @@
     .welcome-header {
       text-align: center;
       margin-bottom: 14px;
+      position: relative;
     }
     .welcome-title {
       font-size: 25px;
@@ -73,12 +74,47 @@
       color: #ffffff;
       text-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
+    .welcome-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
     .welcome-ver {
       font-size: 12px;
       font-weight: 700;
       color: #bbf7d0;
-      margin-top: 2px;
       letter-spacing: 0.5px;
+    }
+    .gh-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 24, 15, 0.85);
+      border: 1px solid rgba(134, 239, 172, 0.55);
+      color: #ecfdf5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .gh-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .gh-pill-dot.synced { background: #34d399; }
+    .gh-pill-dot.syncing { background: #fbbf24; animation: pulseDot 1s infinite; }
+    .gh-pill-dot.error { background: #f87171; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
     /* Top 4 Action Buttons */
@@ -447,7 +483,6 @@
       flex-direction: column;
       gap: 8px;
     }
-    /* Half-size compact video tile (66px tall vs 112px course card) */
     .video-tile-wrap {
       position: relative;
     }
@@ -916,7 +951,6 @@
       font-weight: 900;
     }
 
-    /* v3.9 Tee Box / Front of Green / Hole Distance Bar */
     .tee-green-bar {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -1002,7 +1036,6 @@
       flex-shrink: 0;
     }
 
-    /* Shot Row: [Club Select Left] [Hit Distance Center] [Calc Distance Right] */
     .shot-grid-row {
       display: grid;
       grid-template-columns: 1.35fr 0.75fr 0.9fr;
@@ -1066,7 +1099,6 @@
       border-color: #34d399;
     }
 
-    /* v4.1 "counts toward round" toggle + played marker on hole pills */
     .played-toggle {
       width: 100%;
       margin-bottom: 12px;
@@ -1088,7 +1120,6 @@
     .hole-pill.played .h-num::after { content: " ✓"; color: #34d399; }
     .hole-pill.active.played .h-num::after { color: #042f2e; }
 
-    /* Bottom Row of Hole Card: Putts | Total Hole Score | View Scorecard */
     .hole-footer-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1.15fr;
@@ -1630,17 +1661,46 @@
       padding: 13px;
       margin-bottom: 14px;
     }
+    .sync-section.gh-featured {
+      border: 1.5px solid #34d399;
+      background: linear-gradient(180deg, #092117 0%, #06150f 100%);
+    }
     .sync-sec-title {
       font-size: 14px;
       font-weight: 800;
       color: #6ee7b7;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
     .sync-sec-desc {
       font-size: 12px;
       color: #cbd5e1;
       line-height: 1.4;
       margin-bottom: 10px;
+    }
+    .gh-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .gh-field-input {
+      flex: 1;
+      min-width: 140px;
+      background: #0b1f17;
+      border: 1px solid #2b5944;
+      border-radius: 8px;
+      color: #f0fdf4;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-family: monospace;
+      outline: none;
+    }
+    .gh-field-input:focus {
+      border-color: #34d399;
     }
     .sync-textarea {
       width: 100%;
@@ -1750,7 +1810,6 @@
       text-overflow: ellipsis;
       max-width: 125px;
     }
-    /* v3.9 Course-Specific GPS Selector + Manual/Auto Toggle */
     .sync-gps-controls {
       margin: 12px 0 6px 0;
       display: flex;
@@ -1800,7 +1859,13 @@
     <div class="welcome-container">
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
-        <div class="welcome-ver">V4.6 · GOLF VIDEOS VAULT + AVERAGED GPS</div>
+        <div class="welcome-sub-row">
+          <span class="welcome-ver">V4.6 · 1-CLICK GITHUB AUTO-SYNC</span>
+          <button type="button" id="ghStatusPill" class="gh-pill-btn" onclick="openSyncModal()">
+            <span id="ghStatusDot" class="gh-pill-dot"></span>
+            <span id="ghStatusText">Setup Auto-Sync</span>
+          </button>
+        </div>
       </div>
 
       <div class="welcome-nav-grid">
@@ -2154,6 +2219,29 @@
     <div class="modal-card">
       <div class="modal-title">🔄 Manage Courses, Guides &amp; Sync</div>
 
+      <!-- 1-CLICK GITHUB AUTO-SYNC -->
+      <div class="sync-section gh-featured">
+        <div class="sync-sec-title">
+          <span>⚡ 1-Click GitHub Auto-Sync</span>
+          <span id="ghModalBadge" style="font-size:11px; color:#86efac;">Not Connected</span>
+        </div>
+        <div class="sync-sec-desc">
+          Connect your GitHub Golf Scorecard repository once per device. Every round, score edit, course, video, or GPS coordinate automatically syncs across your phone, Surface, and PC via <code>golf-sync.json</code>.
+        </div>
+        <div class="gh-input-row">
+          <input type="text" id="ghRepoInput" class="gh-field-input" placeholder="Repo name (e.g., Golf-Scorecard)" value="Golf-Scorecard">
+        </div>
+        <div class="gh-input-row">
+          <input type="password" id="ghTokenInput" class="gh-field-input" placeholder="github_pat_..." autocomplete="off">
+          <button type="button" class="sync-btn sync-btn-primary" style="flex-shrink:0;" onclick="connectGitHubAutoSync()">Connect &amp; Sync</button>
+        </div>
+        <div class="sync-btn-grid">
+          <button type="button" class="sync-btn sync-btn-blue" onclick="pullFromGitHubNow(false)">↻ Pull Latest Now</button>
+          <button type="button" id="ghDisconnectBtn" class="sync-btn" style="background:#3f1d1d; color:#fca5a5; border-color:#7f1d1d; display:none;" onclick="disconnectGitHubAutoSync()">Disconnect Token</button>
+        </div>
+        <div id="ghSyncStatusMsg" class="sync-status-msg"></div>
+      </div>
+
       <div class="sync-section">
         <div class="sync-sec-title">1. Add New Course or Practice Guide</div>
         <div class="sync-sec-desc">
@@ -2169,9 +2257,9 @@
       </div>
 
       <div class="sync-section">
-        <div class="sync-sec-title">2. Export Courses, Guides, Videos, Rounds &amp; Yardages</div>
+        <div class="sync-sec-title">2. Manual Backup: Export Courses, Guides, Videos &amp; Rounds</div>
         <div class="sync-sec-desc">
-          Transfers <b>all custom courses, practice guides, saved golf videos, custom placard photos, your saved round history, and your 5-round club yardages</b> between your iPhone and computer.
+          Download a manual backup file or copy a sync code anytime.
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#cbd5e1; margin-bottom:10px; cursor:pointer;">
           <input type="checkbox" id="exportIncludePhotos" checked>
@@ -2227,7 +2315,6 @@
 
   <script>
     const MAX_ALLOWED_ACCURACY_FEET = 25;
-    // v4.0: once a fix is under the gate, keep collecting fixes for this long and average them
     const GPS_AVERAGING_WINDOW_MS = 5000;
 
     const STATE_NAMES = {
@@ -2390,7 +2477,15 @@
     const STORAGE_COURSE_PHOTOS = "golf_scorecard_custom_photos_v1";
     const STORAGE_CUSTOM_GUIDES = "golf_scorecard_custom_guides_v1";
     const STORAGE_SAVED_VIDEOS = "golf_scorecard_saved_videos_v1";
-    const STORAGE_DELETED_ROUNDS = "golf_scorecard_deleted_rounds_v1";   // v4.2: {roundId: deletedAtISO}
+    const STORAGE_DELETED_ROUNDS = "golf_scorecard_deleted_rounds_v1";
+
+    // GitHub 1-Click Auto-Sync Storage Keys
+    const STORAGE_GH_TOKEN = "golf_scorecard_gh_token_v1";
+    const STORAGE_GH_REPO = "golf_scorecard_gh_repo_v1";
+    const GH_OWNER = "mberggren241";
+    const GH_DEFAULT_REPO = "Golf-Scorecard";
+    const GH_SYNC_PATH = "golf-sync.json";
+    const GH_BRANCH = "main";
 
     let customCourses = {};
     let customPhotoOverrides = {};
@@ -2403,11 +2498,231 @@
     let selectedTeeKey = null;
     let activeHole = 1;
     let activeGpsWatch = null;
-    let syncGpsLock = null;   // Manage Courses hole-GPS capture in progress
+    let syncGpsLock = null;
 
-    // Scorecard modal edit state
     let scorecardEditRound = null;
-    let scorecardEditHistoryIdx = null; // null = editing activeRound; number = editing saved round in history
+    let scorecardEditHistoryIdx = null;
+
+    // GitHub Auto-Sync State
+    let isGhSyncing = false;
+    let pendingGhSync = false;
+    let ghDebounceTimer = null;
+
+    /* ================= 1-CLICK GITHUB AUTO-SYNC ENGINE ================= */
+    function getGhToken() {
+      try { return localStorage.getItem(STORAGE_GH_TOKEN) || ""; } catch (e) { return ""; }
+    }
+
+    function getGhRepo() {
+      try {
+        const r = (localStorage.getItem(STORAGE_GH_REPO) || "").trim();
+        if (!r) return GH_DEFAULT_REPO;
+        return r.includes("/") ? r.split("/").pop() : r;
+      } catch (e) {
+        return GH_DEFAULT_REPO;
+      }
+    }
+
+    function setGhCredentials(repoName, token) {
+      try {
+        const cleanRepo = (repoName || GH_DEFAULT_REPO).trim();
+        localStorage.setItem(STORAGE_GH_REPO, cleanRepo.includes("/") ? cleanRepo.split("/").pop() : cleanRepo);
+        if (token) localStorage.setItem(STORAGE_GH_TOKEN, token.trim());
+        else localStorage.removeItem(STORAGE_GH_TOKEN);
+      } catch (e) {}
+    }
+
+    function setGhPillState(state, label) {
+      const dot = document.getElementById("ghStatusDot");
+      const text = document.getElementById("ghStatusText");
+      const badge = document.getElementById("ghModalBadge");
+      if (text) text.textContent = label;
+      if (badge) badge.textContent = label;
+      if (dot) {
+        dot.className = "gh-pill-dot";
+        if (state === "synced") dot.classList.add("synced");
+        else if (state === "syncing") dot.classList.add("syncing");
+        else if (state === "error") dot.classList.add("error");
+      }
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function scheduleGitHubSync() {
+      if (!getGhToken()) return;
+      setGhPillState("syncing", "Saving...");
+      clearTimeout(ghDebounceTimer);
+      ghDebounceTimer = setTimeout(() => {
+        pushToGitHubNow(false);
+      }, 900);
+    }
+
+    async function fetchRemoteSyncFile(token, repo) {
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${repo}/contents/${GH_SYNC_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`;
+      const res = await fetch(apiUrl, {
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        cache: "no-store"
+      });
+      if (res.status === 404) return null; // File doesn't exist yet in repo
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return {
+        sha: data.sha,
+        text: base64ToUtf8(data.content)
+      };
+    }
+
+    async function pushToGitHubNow(isManual) {
+      const token = getGhToken();
+      const repo = getGhRepo();
+      if (!token) {
+        setGhPillState("unconfigured", "Setup Auto-Sync");
+        return false;
+      }
+
+      if (isGhSyncing) {
+        pendingGhSync = true;
+        return false;
+      }
+
+      isGhSyncing = true;
+      setGhPillState("syncing", "Syncing...");
+
+      try {
+        // 1. Check if remote golf-sync.json already exists and merge its data first so nothing is overwritten
+        const existing = await fetchRemoteSyncFile(token, repo);
+        let remoteSha = null;
+        if (existing) {
+          remoteSha = existing.sha;
+          if (existing.text) {
+            mergeSyncJsonSilently(existing.text);
+          }
+        }
+
+        // 2. Build full payload (always including photos for cloud sync)
+        const photoBox = document.getElementById("exportIncludePhotos");
+        const prevChecked = photoBox ? photoBox.checked : true;
+        if (photoBox) photoBox.checked = true;
+        const payload = buildFullSyncPayload();
+        if (photoBox) photoBox.checked = prevChecked;
+
+        const bodyObj = {
+          message: "Auto-sync Golf Scorecard data",
+          content: utf8ToBase64(JSON.stringify(payload)),
+          branch: GH_BRANCH
+        };
+        if (remoteSha) bodyObj.sha = remoteSha;
+
+        const putUrl = `https://api.github.com/repos/${GH_OWNER}/${repo}/contents/${GH_SYNC_PATH}`;
+        const putRes = await fetch(putUrl, {
+          method: "PUT",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `Commit failed (${putRes.status})`);
+        }
+
+        setGhPillState("synced", "Synced ✓");
+        updateSyncInventoryText();
+        if (isManual) {
+          showStatus("ghSyncStatusMsg", `✓ Connected & synced to ${GH_OWNER}/${repo}!`, false);
+        } else {
+          const msgEl = document.getElementById("ghSyncStatusMsg");
+          if (msgEl && msgEl.style.display === "block") {
+            showStatus("ghSyncStatusMsg", `✓ Last synced at ${new Date().toLocaleTimeString()}`, false);
+          }
+        }
+        return true;
+      } catch (e) {
+        setGhPillState("error", "Sync Error");
+        showStatus("ghSyncStatusMsg", `Sync error (${GH_OWNER}/${repo}): ${e.message}`, true);
+        return false;
+      } finally {
+        isGhSyncing = false;
+        if (pendingGhSync) {
+          pendingGhSync = false;
+          scheduleGitHubSync();
+        }
+      }
+    }
+
+    async function pullFromGitHubNow(silent) {
+      const token = getGhToken();
+      const repo = getGhRepo();
+      if (!token) {
+        if (!silent) showStatus("ghSyncStatusMsg", "Paste your GitHub token first.", true);
+        return;
+      }
+      if (isGhSyncing) return;
+
+      try {
+        if (!silent) setGhPillState("syncing", "Pulling...");
+        const existing = await fetchRemoteSyncFile(token, repo);
+        if (!existing) {
+          // First time connecting to a fresh repo—push local data up to create golf-sync.json
+          await pushToGitHubNow(!silent);
+          return;
+        }
+        const summary = mergeSyncJsonSilently(existing.text);
+        setGhPillState("synced", "Synced ✓");
+        updateSyncInventoryText();
+        if (!silent) {
+          showStatus("ghSyncStatusMsg", summary || `✓ Pulled latest from ${GH_OWNER}/${repo} (all up to date).`, false);
+        }
+      } catch (e) {
+        if (!silent) {
+          setGhPillState("error", "Sync Error");
+          showStatus("ghSyncStatusMsg", `Pull error: ${e.message}`, true);
+        }
+      }
+    }
+
+    function connectGitHubAutoSync() {
+      const repoVal = document.getElementById("ghRepoInput").value.trim() || GH_DEFAULT_REPO;
+      const tokenVal = document.getElementById("ghTokenInput").value.trim();
+      if (!tokenVal) {
+        showStatus("ghSyncStatusMsg", "Please paste your github_pat_... token first.", true);
+        return;
+      }
+      setGhCredentials(repoVal, tokenVal);
+      document.getElementById("ghDisconnectBtn").style.display = "block";
+      pushToGitHubNow(true);
+    }
+
+    function disconnectGitHubAutoSync() {
+      setGhCredentials(getGhRepo(), "");
+      document.getElementById("ghTokenInput").value = "";
+      document.getElementById("ghDisconnectBtn").style.display = "none";
+      setGhPillState("unconfigured", "Setup Auto-Sync");
+      showStatus("ghSyncStatusMsg", "Disconnected auto-sync token on this device.", "warn");
+    }
 
     function getAllCourses() {
       const merged = {};
@@ -2475,7 +2790,6 @@
       } catch (e) {}
     }
 
-    // v4.2: saves no longer fail silently. Failed saves are collected here and reported.
     let storageFailures = [];
     let activeSaveWarned = false;
 
@@ -2489,7 +2803,6 @@
       }
     }
 
-    // Shows one alert for anything that could not be saved. Returns true if there was a failure.
     function reportStorageFailures() {
       if (storageFailures.length === 0) return false;
       const what = Array.from(new Set(storageFailures)).join(', ');
@@ -2498,23 +2811,30 @@
       return true;
     }
 
-    function saveCustomCourses() {
-      return trySave(STORAGE_CUSTOM_COURSES, JSON.stringify(customCourses), 'custom courses');
+    function saveCustomCourses(skipGh) {
+      const ok = trySave(STORAGE_CUSTOM_COURSES, JSON.stringify(customCourses), 'custom courses');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
-    function saveCustomPhotoOverrides() {
-      return trySave(STORAGE_COURSE_PHOTOS, JSON.stringify(customPhotoOverrides), 'course photos');
+    function saveCustomPhotoOverrides(skipGh) {
+      const ok = trySave(STORAGE_COURSE_PHOTOS, JSON.stringify(customPhotoOverrides), 'course photos');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
-    function saveCustomGuides() {
-      return trySave(STORAGE_CUSTOM_GUIDES, JSON.stringify(customGuides), 'practice guides');
+    function saveCustomGuides(skipGh) {
+      const ok = trySave(STORAGE_CUSTOM_GUIDES, JSON.stringify(customGuides), 'practice guides');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
-    function saveVideosList() {
-      return trySave(STORAGE_SAVED_VIDEOS, JSON.stringify(savedVideos), 'saved videos');
+    function saveVideosList(skipGh) {
+      const ok = trySave(STORAGE_SAVED_VIDEOS, JSON.stringify(savedVideos), 'saved videos');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
-    // Deletion markers let a round deleted on one device also disappear on the other at the next sync
     function loadDeletedRounds() {
       try {
         const o = JSON.parse(localStorage.getItem(STORAGE_DELETED_ROUNDS) || '{}');
@@ -2524,10 +2844,12 @@
       }
     }
 
-    function saveDeletedRounds(map) {
+    function saveDeletedRounds(map, skipGh) {
       const cutoff = new Date(Date.now() - 400 * 24 * 3600 * 1000).toISOString();
       Object.keys(map).forEach(id => { if (typeof map[id] !== 'string' || map[id] < cutoff) delete map[id]; });
-      return trySave(STORAGE_DELETED_ROUNDS, JSON.stringify(map), 'deleted-round markers');
+      const ok = trySave(STORAGE_DELETED_ROUNDS, JSON.stringify(map), 'deleted-round markers');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
     /* ================= GOLF VIDEOS VAULT ================= */
@@ -2580,7 +2902,6 @@
       const src = detectVideoSource(cleanUrl);
       let title = (titleEl.value || '').trim();
 
-      // Auto-fetch YouTube video title via noembed when title is left blank
       if (!title && src.type === 'youtube') {
         try {
           const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(cleanUrl)}`);
@@ -2759,7 +3080,7 @@
 
           if (customCourses[photoTargetCourseKey]) {
             customCourses[photoTargetCourseKey].photo = compressedDataUrl;
-            saveCustomCourses();
+            saveCustomCourses(true);
           }
           saveCustomPhotoOverrides();
           reportStorageFailures();
@@ -2806,6 +3127,13 @@
       populateClubDropdowns();
       renderWelcomeCourses();
       checkOpenRoundStatus();
+
+      if (getGhToken()) {
+        setGhPillState("synced", "Synced ✓");
+        pullFromGitHubNow(true);
+      } else {
+        setGhPillState("unconfigured", "Setup Auto-Sync");
+      }
     }
 
     function showScreen(id) {
@@ -3075,7 +3403,7 @@
       if (confirm(`Remove "${c.name}" from your saved courses?`)) {
         delete customCourses[key];
         delete customPhotoOverrides[key];
-        saveCustomCourses();
+        saveCustomCourses(true);
         saveCustomPhotoOverrides();
         reportStorageFailures();
         renderWelcomeCourses();
@@ -3291,10 +3619,10 @@
           shot2Yards: null,
           shot3Club: '',
           shot3Yards: null,
-          fairway: p === 3 ? 'na' : '',   // unset until you record it
+          fairway: p === 3 ? 'na' : '',
           gir: '',
           putts: null,
-          score: p,                       // par is the pre-filled score; it only counts once the hole is played
+          score: p,
           played: false,
           gpsPoints: {}
         });
@@ -3310,7 +3638,7 @@
         slope: t.slope,
         date: rDate,
         lastHole: 1,
-        trackPlayed: true,   // v4.1 rounds only count holes that are marked as played
+        trackPlayed: true,
         holes: holes
       };
 
@@ -3325,7 +3653,6 @@
       try {
         localStorage.setItem(STORAGE_ACTIVE, JSON.stringify(activeRound));
       } catch (e) {
-        // Warn once per session, not on every tap
         if (!activeSaveWarned) {
           activeSaveWarned = true;
           alert("Warning: this round could not be saved to the device (storage is full or blocked). Export a sync file soon so you don't lose it.");
@@ -3343,18 +3670,17 @@
     function returnToWelcomeFromRound() {
       stopActiveGpsWatch();
       saveActiveRound();
+      scheduleGitHubSync();
       showScreen('welcomeScreen');
     }
 
     /* ================= HOLE SCORING & <25FT GPS SATELLITE GATE ================= */
-    /* ---- v4.0 Screen Wake Lock: keeps the screen on while satellites are locking ---- */
     let wakeLockSentinel = null;
 
     async function acquireWakeLock() {
       try {
         if (!('wakeLock' in navigator) || wakeLockSentinel) return;
         const sentinel = await navigator.wakeLock.request('screen');
-        // The lock may have finished while we were waiting for permission
         if (!activeGpsWatch && !syncGpsLock) {
           sentinel.release().catch(() => {});
           return;
@@ -3363,13 +3689,11 @@
         sentinel.addEventListener('release', () => {
           if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
         });
-      } catch (e) {
-        // Unsupported or denied: GPS locking still works, the screen just may dim
-      }
+      } catch (e) {}
     }
 
     function releaseWakeLock() {
-      if (activeGpsWatch || syncGpsLock) return;   // another lock still needs the screen on
+      if (activeGpsWatch || syncGpsLock) return;
       if (wakeLockSentinel) {
         const s = wakeLockSentinel;
         wakeLockSentinel = null;
@@ -3377,9 +3701,11 @@
       }
     }
 
-    // The browser drops the wake lock when the page is hidden; take it back if still locking
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (activeGpsWatch || syncGpsLock)) acquireWakeLock();
+      if (document.visibilityState === 'visible') {
+        if (activeGpsWatch || syncGpsLock) acquireWakeLock();
+        if (getGhToken()) pullFromGitHubNow(true);
+      }
     });
 
     function stopActiveGpsWatch() {
@@ -3409,14 +3735,12 @@
       });
     }
 
-    // Navigation: moving to another hole always cancels an in-progress GPS lock
     function loadHole(num) {
       stopActiveGpsWatch();
       activeHole = num;
       renderHole();
     }
 
-    // Refresh the current hole's UI WITHOUT touching an in-progress GPS lock.
     function renderHole() {
       const h = activeRound.holes[activeHole - 1];
       if (!h.gpsPoints) h.gpsPoints = {};
@@ -3437,7 +3761,6 @@
       updateHitDisplay(2, h.shot2Yards, getShotErrYds(h, 2));
       updateHitDisplay(3, h.shot3Yards, getShotErrYds(h, 3));
 
-      // v3.9 Tee box / Front of Green / Hole Distance UI
       const teeBtn = document.getElementById('btnTeeBox');
       const greenBtn = document.getElementById('btnFrontGreen');
       const distVal = document.getElementById('holeDistanceVal');
@@ -3966,6 +4289,7 @@
       activeRound = null;
       activeHole = 1;
       try { localStorage.removeItem(STORAGE_ACTIVE); } catch (e) {}
+      scheduleGitHubSync();
       scorecardEditRound = null;
       scorecardEditHistoryIdx = null;
       closeModal('liveScorecardModal');
@@ -4015,6 +4339,7 @@
           reportStorageFailures();
           return;
         }
+        scheduleGitHubSync();
 
         closeModal('liveScorecardModal');
         openRoundsModal();
@@ -4022,6 +4347,7 @@
       } else {
         activeRound = JSON.parse(JSON.stringify(scorecardEditRound));
         saveActiveRound();
+        scheduleGitHubSync();
         loadHole(activeHole);
         closeModal('liveScorecardModal');
         alert("Changes saved to your active round!");
@@ -4319,6 +4645,7 @@
       }
       localStorage.removeItem(STORAGE_ACTIVE);
       activeRound = null;
+      scheduleGitHubSync();
       closeModal('summaryModal');
       alert("Round saved to History! Your Club Yardages matrix has been updated.");
       showScreen('welcomeScreen');
@@ -4412,8 +4739,9 @@
       if (gone.id) {
         const deleted = loadDeletedRounds();
         deleted[gone.id] = new Date().toISOString();
-        saveDeletedRounds(deleted);
+        saveDeletedRounds(deleted, true);
       }
+      scheduleGitHubSync();
       openRoundsModal();
     }
 
@@ -4451,6 +4779,16 @@
       document.getElementById('importCodeInput').value = '';
       document.getElementById('importStatusMsg').style.display = 'none';
       document.getElementById('exportStatusMsg').style.display = 'none';
+      document.getElementById('ghSyncStatusMsg').style.display = 'none';
+
+      const repoInput = document.getElementById('ghRepoInput');
+      const tokenInput = document.getElementById('ghTokenInput');
+      const discBtn = document.getElementById('ghDisconnectBtn');
+      const tok = getGhToken();
+      if (repoInput) repoInput.value = getGhRepo();
+      if (tokenInput) tokenInput.value = tok;
+      if (discBtn) discBtn.style.display = tok ? 'block' : 'none';
+
       updateSyncInventoryText();
       renderSyncGpsGrid();
       document.getElementById('syncModal').style.display = 'block';
@@ -4531,7 +4869,7 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showStatus('exportStatusMsg', '✓ Sync file exported! Save it to iCloud Drive or send it to your other device.', false);
+        showStatus('exportStatusMsg', '✓ Sync file exported!', false);
       } catch (e) {
         showStatus('exportStatusMsg', 'Export failed: ' + e.message, true);
       }
@@ -4543,7 +4881,7 @@
         const code = "GOLF1:" + JSON.stringify(payload);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(() => {
-            showStatus('exportStatusMsg', '✓ Full Sync Code copied to clipboard! Paste it into the Import box on your other device.', false);
+            showStatus('exportStatusMsg', '✓ Full Sync Code copied to clipboard!', false);
           }).catch(() => {
             fallbackCopyText(code);
           });
@@ -4738,222 +5076,224 @@
       return list.length > max ? `${shown}; +${list.length - max} more` : shown;
     }
 
-    function processImportData(rawText) {
+    // Silent merge used both by manual import and by background GitHub pull
+    function mergeSyncJsonSilently(rawText, skipGhPush) {
       importProblems = [];
       importNotes = [];
       storageFailures = [];
-      try {
-        let cleaned = String(rawText).replace(/^\uFEFF/, '').trim();
-        let forceGuide = false;
-        if (cleaned.startsWith("GOLF1:")) cleaned = cleaned.slice(6).trim();
-        if (cleaned.startsWith("COURSE1:")) cleaned = cleaned.slice(8).trim();
-        if (cleaned.startsWith("GUIDE1:")) {
-          cleaned = cleaned.slice(7).trim();
-          forceGuide = true;
-        }
 
-        let parsed;
-        try {
-          parsed = JSON.parse(cleaned);
-        } catch (e) {
-          throw new Error("That text could not be read as a sync code, course code or guide code. Try copying it again.");
-        }
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error("Unrecognized course, guide, or sync format.");
-        }
+      let cleaned = String(rawText).replace(/^\uFEFF/, '').trim();
+      let forceGuide = false;
+      if (cleaned.startsWith("GOLF1:")) cleaned = cleaned.slice(6).trim();
+      if (cleaned.startsWith("COURSE1:")) cleaned = cleaned.slice(8).trim();
+      if (cleaned.startsWith("GUIDE1:")) {
+        cleaned = cleaned.slice(7).trim();
+        forceGuide = true;
+      }
 
-        let coursesAdded = 0, guidesAdded = 0, videosAdded = 0, gpsChanged = 0;
-        let roundsAdded = 0, roundsUpdated = 0, roundsRemoved = 0;
-        let activeRestored = false;
-        let lastImportedGuideKey = null;
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error("Unrecognized course, guide, or sync format.");
+      }
 
-        const putCourse = norm => {
-          const prev = customCourses[norm.key];
-          if (!norm.data.photo && prev && prev.photo) norm.data.photo = prev.photo;
-          if (JSON.stringify(prev) !== JSON.stringify(norm.data)) coursesAdded++;
-          customCourses[norm.key] = norm.data;
-        };
-        const putGuide = normG => {
-          if (JSON.stringify(customGuides[normG.key]) !== JSON.stringify(normG.data)) guidesAdded++;
-          customGuides[normG.key] = normG.data;
-          lastImportedGuideKey = normG.key;
-        };
+      let coursesAdded = 0, guidesAdded = 0, videosAdded = 0, gpsChanged = 0;
+      let roundsAdded = 0, roundsUpdated = 0, roundsRemoved = 0;
+      let activeRestored = false;
+      let lastImportedGuideKey = null;
 
-        if (forceGuide || (parsed.title && (parsed.rows || parsed.sections))) {
-          const normG = normalizeSingleGuide(parsed);
-          if (!normG) throw new Error(importProblems.join('; ') || "Invalid practice guide format.");
-          putGuide(normG);
-          saveCustomGuides();
-        }
-        else if (parsed.customCourses || parsed.roundHistory || parsed.activeRound || parsed.customPhotoOverrides ||
-                 parsed.customGuides || parsed.savedVideos || parsed.holeGpsGridData || parsed.courseGpsGrids || parsed.deletedRounds) {
+      const putCourse = norm => {
+        const prev = customCourses[norm.key];
+        if (!norm.data.photo && prev && prev.photo) norm.data.photo = prev.photo;
+        if (JSON.stringify(prev) !== JSON.stringify(norm.data)) coursesAdded++;
+        customCourses[norm.key] = norm.data;
+      };
+      const putGuide = normG => {
+        if (JSON.stringify(customGuides[normG.key]) !== JSON.stringify(normG.data)) guidesAdded++;
+        customGuides[normG.key] = normG.data;
+        lastImportedGuideKey = normG.key;
+      };
 
-          if (parsed.customCourses && typeof parsed.customCourses === 'object') {
-            Object.entries(parsed.customCourses).forEach(([k, cObj]) => {
-              const norm = normalizeSingleCourse(Object.assign({ key: k }, cObj));
-              if (norm) putCourse(norm);
-            });
-            saveCustomCourses();
-          }
+      if (forceGuide || (parsed.title && (parsed.rows || parsed.sections))) {
+        const normG = normalizeSingleGuide(parsed);
+        if (!normG) throw new Error(importProblems.join('; ') || "Invalid practice guide format.");
+        putGuide(normG);
+        saveCustomGuides(true);
+      }
+      else if (parsed.customCourses || parsed.roundHistory || parsed.activeRound || parsed.customPhotoOverrides ||
+               parsed.customGuides || parsed.savedVideos || parsed.holeGpsGridData || parsed.courseGpsGrids || parsed.deletedRounds) {
 
-          if (parsed.customGuides && typeof parsed.customGuides === 'object') {
-            Object.entries(parsed.customGuides).forEach(([k, gObj]) => {
-              const normG = normalizeSingleGuide(Object.assign({ key: k }, gObj));
-              if (normG) putGuide(normG);
-            });
-            saveCustomGuides();
-          }
-
-          if (Array.isArray(parsed.savedVideos)) {
-            parsed.savedVideos.forEach(v => {
-              const cleanUrl = safeUrl(v && v.url, false);
-              if (!cleanUrl) return;
-              const cat = VIDEO_CATEGORIES.includes(v.category) ? v.category : 'Driver';
-              const src = detectVideoSource(cleanUrl);
-              const existingIdx = savedVideos.findIndex(x => x.id === v.id || x.url === cleanUrl);
-              const normVid = {
-                id: sanitizeKey(v.id || ('vid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
-                url: cleanUrl,
-                title: String(v.title || `${cat} Video`).trim(),
-                category: cat,
-                sourceType: src.type,
-                ytId: src.ytId,
-                thumb: safeUrl(v.thumb, true) || (src.ytId ? `https://i.ytimg.com/vi/${src.ytId}/hqdefault.jpg` : '')
-              };
-              if (existingIdx < 0) {
-                savedVideos.push(normVid);
-                videosAdded++;
-              } else {
-                if (!normVid.thumb && savedVideos[existingIdx].thumb) normVid.thumb = savedVideos[existingIdx].thumb;
-                if (JSON.stringify(savedVideos[existingIdx]) !== JSON.stringify(normVid)) videosAdded++;
-                savedVideos[existingIdx] = normVid;
-              }
-            });
-            saveVideosList();
-          }
-
-          if (parsed.customPhotoOverrides && typeof parsed.customPhotoOverrides === 'object') {
-            let badPhotos = 0;
-            Object.entries(parsed.customPhotoOverrides).forEach(([k, v]) => {
-              const url = safeUrl(v, true);
-              if (url) customPhotoOverrides[sanitizeKey(k)] = url;
-              else if (v) badPhotos++;
-            });
-            if (badPhotos) importProblems.push(`${badPhotos} course photo(s) with an unsafe or unreadable address`);
-            saveCustomPhotoOverrides();
-          }
-
-          if ((parsed.courseGpsGrids && typeof parsed.courseGpsGrids === 'object') ||
-              (parsed.holeGpsGridData && typeof parsed.holeGpsGridData === 'object')) {
-            loadHoleGpsGridData();
-            if (parsed.courseGpsGrids && typeof parsed.courseGpsGrids === 'object') {
-              Object.entries(parsed.courseGpsGrids).forEach(([cKey, holesObj]) => {
-                gpsChanged += mergeGpsHoles(cKey, holesObj);
-              });
-            } else {
-              gpsChanged += mergeGpsHoles(getActiveCourseKeyForGps(), parsed.holeGpsGridData);
-            }
-            saveHoleGpsGridData();
-            renderSyncGpsGrid();
-          }
-
-          if (Array.isArray(parsed.roundHistory) || parsed.deletedRounds) {
-            const deleted = loadDeletedRounds();
-            if (parsed.deletedRounds && typeof parsed.deletedRounds === 'object') {
-              Object.entries(parsed.deletedRounds).forEach(([id, stamp]) => {
-                if (typeof stamp === 'string' && (!deleted[id] || stamp > deleted[id])) deleted[id] = stamp;
-              });
-            }
-
-            let hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
-            hist = hist.filter(r => {
-              const t = deleted[r.id];
-              if (t && t >= roundStamp(r)) { roundsRemoved++; return false; }
-              return true;
-            });
-
-            let unreadable = 0;
-            if (Array.isArray(parsed.roundHistory)) {
-              parsed.roundHistory.forEach(r => {
-                if (!roundLooksValid(r)) { unreadable++; return; }
-                const t = deleted[r.id];
-                if (t && t >= roundStamp(r)) return;
-                const idx = hist.findIndex(x => x.id === r.id);
-                if (idx < 0) {
-                  hist.push(r);
-                  roundsAdded++;
-                } else if (roundStamp(r) > roundStamp(hist[idx])) {
-                  hist[idx] = r;
-                  roundsUpdated++;
-                }
-              });
-            }
-            if (unreadable) importProblems.push(`${unreadable} round(s) with unreadable hole data`);
-
-            hist.sort((a, b) => (b.date || '').localeCompare(a.date || '') || roundStamp(b).localeCompare(roundStamp(a)));
-            trySave(STORAGE_HISTORY, JSON.stringify(hist), 'the round history');
-            saveDeletedRounds(deleted);
-
-            if (parsed.activeRound && roundLooksValid(parsed.activeRound) && !activeRound) {
-              const aid = parsed.activeRound.id;
-              if (!hist.some(x => x.id === aid) && !deleted[aid]) {
-                activeRound = parsed.activeRound;
-                activeHole = Number(activeRound.lastHole) >= 1 && Number(activeRound.lastHole) <= 18
-                  ? Number(activeRound.lastHole) : 1;
-                saveActiveRound();
-                activeRestored = true;
-              }
-            }
-          }
-          else if (parsed.activeRound && roundLooksValid(parsed.activeRound) && !activeRound) {
-            activeRound = parsed.activeRound;
-            activeHole = Number(activeRound.lastHole) >= 1 && Number(activeRound.lastHole) <= 18
-              ? Number(activeRound.lastHole) : 1;
-            saveActiveRound();
-            activeRestored = true;
-          }
-        }
-        else if (parsed.name && parsed.tees && parsed.pars) {
-          const norm = normalizeSingleCourse(parsed);
-          if (!norm) throw new Error("Invalid course: " + (importProblems.join('; ') || "unrecognized structure") + ".");
-          putCourse(norm);
-          saveCustomCourses();
-        }
-        else if (Array.isArray(parsed)) {
-          parsed.forEach(item => {
-            const norm = normalizeSingleCourse(item);
+        if (parsed.customCourses && typeof parsed.customCourses === 'object') {
+          Object.entries(parsed.customCourses).forEach(([k, cObj]) => {
+            const norm = normalizeSingleCourse(Object.assign({ key: k }, cObj));
             if (norm) putCourse(norm);
           });
-          saveCustomCourses();
-        } else {
-          throw new Error("Unrecognized course, guide, or sync format.");
+          saveCustomCourses(true);
         }
 
-        renderWelcomeCourses();
-        checkOpenRoundStatus();
-        updateSyncInventoryText();
+        if (parsed.customGuides && typeof parsed.customGuides === 'object') {
+          Object.entries(parsed.customGuides).forEach(([k, gObj]) => {
+            const normG = normalizeSingleGuide(Object.assign({ key: k }, gObj));
+            if (normG) putGuide(normG);
+          });
+          saveCustomGuides(true);
+        }
+
+        if (Array.isArray(parsed.savedVideos)) {
+          parsed.savedVideos.forEach(v => {
+            const cleanUrl = safeUrl(v && v.url, false);
+            if (!cleanUrl) return;
+            const cat = VIDEO_CATEGORIES.includes(v.category) ? v.category : 'Driver';
+            const src = detectVideoSource(cleanUrl);
+            const existingIdx = savedVideos.findIndex(x => x.id === v.id || x.url === cleanUrl);
+            const normVid = {
+              id: sanitizeKey(v.id || ('vid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+              url: cleanUrl,
+              title: String(v.title || `${cat} Video`).trim(),
+              category: cat,
+              sourceType: src.type,
+              ytId: src.ytId,
+              thumb: safeUrl(v.thumb, true) || (src.ytId ? `https://i.ytimg.com/vi/${src.ytId}/hqdefault.jpg` : '')
+            };
+            if (existingIdx < 0) {
+              savedVideos.push(normVid);
+              videosAdded++;
+            } else {
+              if (!normVid.thumb && savedVideos[existingIdx].thumb) normVid.thumb = savedVideos[existingIdx].thumb;
+              if (JSON.stringify(savedVideos[existingIdx]) !== JSON.stringify(normVid)) videosAdded++;
+              savedVideos[existingIdx] = normVid;
+            }
+          });
+          saveVideosList(true);
+        }
+
+        if (parsed.customPhotoOverrides && typeof parsed.customPhotoOverrides === 'object') {
+          let badPhotos = 0;
+          Object.entries(parsed.customPhotoOverrides).forEach(([k, v]) => {
+            const url = safeUrl(v, true);
+            if (url) customPhotoOverrides[sanitizeKey(k)] = url;
+            else if (v) badPhotos++;
+          });
+          if (badPhotos) importProblems.push(`${badPhotos} course photo(s) with an unsafe or unreadable address`);
+          saveCustomPhotoOverrides(true);
+        }
+
+        if ((parsed.courseGpsGrids && typeof parsed.courseGpsGrids === 'object') ||
+            (parsed.holeGpsGridData && typeof parsed.holeGpsGridData === 'object')) {
+          loadHoleGpsGridData();
+          if (parsed.courseGpsGrids && typeof parsed.courseGpsGrids === 'object') {
+            Object.entries(parsed.courseGpsGrids).forEach(([cKey, holesObj]) => {
+              gpsChanged += mergeGpsHoles(cKey, holesObj);
+            });
+          } else {
+            gpsChanged += mergeGpsHoles(getActiveCourseKeyForGps(), parsed.holeGpsGridData);
+          }
+          saveHoleGpsGridData(true);
+          renderSyncGpsGrid();
+        }
+
+        if (Array.isArray(parsed.roundHistory) || parsed.deletedRounds) {
+          const deleted = loadDeletedRounds();
+          if (parsed.deletedRounds && typeof parsed.deletedRounds === 'object') {
+            Object.entries(parsed.deletedRounds).forEach(([id, stamp]) => {
+              if (typeof stamp === 'string' && (!deleted[id] || stamp > deleted[id])) deleted[id] = stamp;
+            });
+          }
+
+          let hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+          hist = hist.filter(r => {
+            const t = deleted[r.id];
+            if (t && t >= roundStamp(r)) { roundsRemoved++; return false; }
+            return true;
+          });
+
+          let unreadable = 0;
+          if (Array.isArray(parsed.roundHistory)) {
+            parsed.roundHistory.forEach(r => {
+              if (!roundLooksValid(r)) { unreadable++; return; }
+              const t = deleted[r.id];
+              if (t && t >= roundStamp(r)) return;
+              const idx = hist.findIndex(x => x.id === r.id);
+              if (idx < 0) {
+                hist.push(r);
+                roundsAdded++;
+              } else if (roundStamp(r) > roundStamp(hist[idx])) {
+                hist[idx] = r;
+                roundsUpdated++;
+              }
+            });
+          }
+          if (unreadable) importProblems.push(`${unreadable} round(s) with unreadable hole data`);
+
+          hist.sort((a, b) => (b.date || '').localeCompare(a.date || '') || roundStamp(b).localeCompare(roundStamp(a)));
+          trySave(STORAGE_HISTORY, JSON.stringify(hist), 'the round history');
+          saveDeletedRounds(deleted, true);
+
+          if (parsed.activeRound && roundLooksValid(parsed.activeRound) && !activeRound) {
+            const aid = parsed.activeRound.id;
+            if (!hist.some(x => x.id === aid) && !deleted[aid]) {
+              activeRound = parsed.activeRound;
+              activeHole = Number(activeRound.lastHole) >= 1 && Number(activeRound.lastHole) <= 18
+                ? Number(activeRound.lastHole) : 1;
+              saveActiveRound();
+              activeRestored = true;
+            }
+          }
+        }
+        else if (parsed.activeRound && roundLooksValid(parsed.activeRound) && !activeRound) {
+          activeRound = parsed.activeRound;
+          activeHole = Number(activeRound.lastHole) >= 1 && Number(activeRound.lastHole) <= 18
+            ? Number(activeRound.lastHole) : 1;
+          saveActiveRound();
+          activeRestored = true;
+        }
+      }
+      else if (parsed.name && parsed.tees && parsed.pars) {
+        const norm = normalizeSingleCourse(parsed);
+        if (!norm) throw new Error("Invalid course: " + (importProblems.join('; ') || "unrecognized structure") + ".");
+        putCourse(norm);
+        saveCustomCourses(true);
+      }
+      else if (Array.isArray(parsed)) {
+        parsed.forEach(item => {
+          const norm = normalizeSingleCourse(item);
+          if (norm) putCourse(norm);
+        });
+        saveCustomCourses(true);
+      } else {
+        throw new Error("Unrecognized course, guide, or sync format.");
+      }
+
+      renderWelcomeCourses();
+      checkOpenRoundStatus();
+      updateSyncInventoryText();
+
+      if (document.getElementById('guidesScreen').classList.contains('active')) {
+        openGuidesScreen(lastImportedGuideKey);
+      }
+      if (document.getElementById('videosScreen').classList.contains('active')) {
+        renderVideosScreen();
+      }
+
+      const parts = [];
+      if (coursesAdded > 0) parts.push(`${coursesAdded} course(s)`);
+      if (guidesAdded > 0) parts.push(`${guidesAdded} guide(s)`);
+      if (videosAdded > 0) parts.push(`${videosAdded} video(s)`);
+      if (roundsAdded > 0) parts.push(`${roundsAdded} new round(s)`);
+      if (roundsUpdated > 0) parts.push(`${roundsUpdated} round(s) updated`);
+      if (roundsRemoved > 0) parts.push(`${roundsRemoved} round(s) removed`);
+      if (gpsChanged > 0) parts.push(`${gpsChanged} GPS hole(s)`);
+      if (activeRestored) parts.push(`1 open round`);
+
+      return parts.length > 0 ? `✓ Synced: ${parts.join(', ')}.` : '';
+    }
+
+    function processImportData(rawText) {
+      try {
+        const summary = mergeSyncJsonSilently(rawText);
         document.getElementById('importCodeInput').value = '';
+        scheduleGitHubSync();
 
-        if (document.getElementById('guidesScreen').classList.contains('active')) {
-          openGuidesScreen(lastImportedGuideKey);
-        }
-        if (document.getElementById('videosScreen').classList.contains('active')) {
-          renderVideosScreen();
-        }
-
-        const parts = [];
-        if (coursesAdded > 0) parts.push(`${coursesAdded} course(s)`);
-        if (guidesAdded > 0) parts.push(`${guidesAdded} guide(s)`);
-        if (videosAdded > 0) parts.push(`${videosAdded} video(s)`);
-        if (roundsAdded > 0) parts.push(`${roundsAdded} new round(s)`);
-        if (roundsUpdated > 0) parts.push(`${roundsUpdated} round(s) updated from a newer edit`);
-        if (roundsRemoved > 0) parts.push(`${roundsRemoved} round(s) removed (deleted on the other device)`);
-        if (gpsChanged > 0) parts.push(`${gpsChanged} GPS hole(s)`);
-        if (activeRestored) parts.push(`1 open round`);
-
-        let msg = parts.length > 0
-          ? `✓ Imported & merged: ${parts.join(', ')}.`
-          : '✓ Sync complete (everything was already up to date).';
+        let msg = summary || '✓ Sync complete (everything was already up to date).';
         let level = false;
         if (importProblems.length) {
           msg += ` Skipped: ${summarizeList(importProblems, 4)}.`;
@@ -4965,7 +5305,7 @@
         }
         if (storageFailures.length) {
           const what = Array.from(new Set(storageFailures)).join(', ');
-          msg = `⚠ Import finished, but this device could not save: ${what}. Storage may be full: remove unused courses or photos and import again.`;
+          msg = `⚠ Import finished, but this device could not save: ${what}. Storage may be full.`;
           level = true;
         }
         showStatus('importStatusMsg', msg, level);
@@ -5006,7 +5346,7 @@
             const fallbackKey = getActiveCourseKeyForGps();
             if (!courseGpsGrids[fallbackKey] || Object.keys(courseGpsGrids[fallbackKey]).length === 0) {
               courseGpsGrids[fallbackKey] = oldGlobal;
-              saveHoleGpsGridData();
+              saveHoleGpsGridData(true);
             }
           }
           localStorage.removeItem(STORAGE_HOLE_GPS_GRID);
@@ -5016,8 +5356,10 @@
       }
     }
 
-    function saveHoleGpsGridData() {
-      return trySave(STORAGE_COURSE_GPS_GRIDS, JSON.stringify(courseGpsGrids), 'hole GPS coordinates');
+    function saveHoleGpsGridData(skipGh) {
+      const ok = trySave(STORAGE_COURSE_GPS_GRIDS, JSON.stringify(courseGpsGrids), 'hole GPS coordinates');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
     }
 
     function getHoleGpsForCourse(courseKey) {
