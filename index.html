@@ -1348,6 +1348,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .rap-session-item:hover {
+      border-color: #34d399;
+      background: #0b2118;
+    }
+    .rap-session-item.active-session {
+      border: 1.5px solid #34d399;
+      background: rgba(16, 185, 129, 0.14);
     }
     .guide-card-shell {
       background: var(--card-bg);
@@ -2623,6 +2633,7 @@
     let savedVideos = [];
     let rapsodoSessions = [];
     let rapsodoMatrixRange = "last5"; // 'last5' | 'last30d' | 'all'
+    let rapsodoSelectedSessionId = null; // null = multi-session matrix, or specific session id
     let photoTargetCourseKey = null;
     let thumbTargetVideoId = null;
     let activeRound = null;
@@ -3075,7 +3086,7 @@
       // Standardize common MLM2PRO Club Type labels to match golf bag
       const low = ct.toLowerCase();
       let base = ct;
-      if (low === 'driver' || low === 'dr') base = 'Driver';
+      if (low === 'driver' || low === 'dr' || low === 'd' || low === '1w' || low === '1-wood') base = 'Driver';
       else if (/^3\s*w|^3-?wood/i.test(ct)) base = '3-Wood';
       else if (/^5\s*w|^5-?wood/i.test(ct)) base = '5-Wood';
       else if (/^3\s*h|^3-?hybrid/i.test(ct)) base = '3-Hybrid';
@@ -3303,8 +3314,19 @@
       el.textContent = `${n} session${n === 1 ? '' : 's'} stored`;
     }
 
+    function cleanStoredRapsodoClubName(rawName) {
+      const s = String(rawName || '').trim();
+      return s.replace(/^d(?=\s*\(|$)/i, 'Driver');
+    }
+
     function setRapsodoMatrixRange(range) {
       rapsodoMatrixRange = range;
+      rapsodoSelectedSessionId = null;
+      renderSelectedGuide();
+    }
+
+    function toggleRapsodoSingleSession(sessionId) {
+      rapsodoSelectedSessionId = (rapsodoSelectedSessionId === sessionId) ? null : sessionId;
       renderSelectedGuide();
     }
 
@@ -3313,6 +3335,7 @@
       if (!target) return;
       if (!confirm(`Remove Rapsodo session from ${target.date} (${target.totalShots} shots)?`)) return;
       rapsodoSessions = rapsodoSessions.filter(s => s.id !== sessionId);
+      if (rapsodoSelectedSessionId === sessionId) rapsodoSelectedSessionId = null;
       saveRapsodoSessions();
       reportStorageFailures();
       updateRapsodoBadge();
@@ -3321,7 +3344,7 @@
     }
 
     function getClubSortRank(clubLabel) {
-      const low = String(clubLabel || '').toLowerCase();
+      const low = cleanStoredRapsodoClubName(clubLabel).toLowerCase();
       if (low.startsWith('driver')) return 1;
       if (low.startsWith('3-wood')) return 2;
       if (low.startsWith('5-wood')) return 3;
@@ -3340,9 +3363,15 @@
     function renderRapsodoMatrixCard(container) {
       const useClean = document.getElementById('rapsodoFilterMishits')?.checked !== false;
       const sorted = [...rapsodoSessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const activeSingle = rapsodoSelectedSessionId
+        ? sorted.find(s => s.id === rapsodoSelectedSessionId)
+        : null;
+      if (rapsodoSelectedSessionId && !activeSingle) rapsodoSelectedSessionId = null;
 
       let filtered = sorted;
-      if (rapsodoMatrixRange === 'last5') {
+      if (activeSingle) {
+        filtered = [activeSingle];
+      } else if (rapsodoMatrixRange === 'last5') {
         filtered = sorted.slice(0, 5);
       } else if (rapsodoMatrixRange === 'last30d') {
         const cutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
@@ -3352,7 +3381,8 @@
       // Aggregate weighted averages across the filtered sessions
       const clubAgg = {};
       filtered.forEach(sess => {
-        Object.entries(sess.clubs || {}).forEach(([clubName, stats]) => {
+        Object.entries(sess.clubs || {}).forEach(([rawClubName, stats]) => {
+          const clubName = cleanStoredRapsodoClubName(rawClubName);
           if (!clubAgg[clubName]) {
             clubAgg[clubName] = {
               totalShots: 0,
@@ -3446,45 +3476,60 @@
         `;
       }
 
-      const sessionsListHtml = sorted.slice(0, 20).map(s => {
+      const sessionsListHtml = sorted.map(s => {
+        const isSelected = activeSingle && activeSingle.id === s.id;
         const clubSummaryText = Object.entries(s.clubs || {})
           .sort((a, b) => getClubSortRank(a[0]) - getClubSortRank(b[0]))
           .map(([cn, st]) => {
+            const cleanCn = cleanStoredRapsodoClubName(cn).split(' (')[0];
             const cAvg = useClean ? st.avgCarry : (st.rawAvgCarry ?? st.avgCarry);
-            return `${cn.split(' (')[0]}: ${cAvg ? Math.round(cAvg) + 'y' : '--'} (${st.shots})`;
+            return `${cleanCn}: ${cAvg ? Math.round(cAvg) + 'y' : '--'} (${st.shots})`;
           })
           .join(' · ');
         return `
-          <div class="rap-session-item">
+          <div class="rap-session-item ${isSelected ? 'active-session' : ''}" onclick="toggleRapsodoSingleSession('${escapeHtml(s.id)}')">
             <div style="min-width:0;">
-              <div style="font-size:13px; font-weight:800; color:#f0fdf4;">📅 ${escapeHtml(s.date)} · ${s.totalShots} shots</div>
+              <div style="font-size:13px; font-weight:800; color:#f0fdf4;">
+                📅 ${escapeHtml(s.date)} · ${s.totalShots} shots
+                <span style="font-size:10.5px; color:${isSelected ? '#34d399' : '#9ca3af'}; font-weight:700; margin-left:6px;">
+                  ${isSelected ? '● Viewing' : 'Tap to view'}
+                </span>
+              </div>
               <div style="font-size:11.5px; color:#a7f3d0; margin-top:2px; line-height:1.35;">${escapeHtml(clubSummaryText)}</div>
             </div>
-            <button type="button" class="del-btn" style="flex-shrink:0;" onclick="deleteRapsodoSession('${escapeHtml(s.id)}')">Delete</button>
+            <button type="button" class="del-btn" style="flex-shrink:0;" onclick="event.stopPropagation(); deleteRapsodoSession('${escapeHtml(s.id)}')">Delete</button>
           </div>
         `;
       }).join('');
+
+      const headerTitle = activeSingle
+        ? `📡 Rapsodo Session: ${escapeHtml(activeSingle.date)}`
+        : `📡 Rapsodo MLM2PRO Practice Matrix`;
+      const headerSub = activeSingle
+        ? `Single-day breakdown (${activeSingle.totalShots} shots) · Tap any range button above to return to multi-session averages`
+        : `Showing ${filtered.length} of ${sorted.length} saved session(s) · ${useClean ? 'Mishits filtered out' : 'All shots included'}`;
 
       container.innerHTML = `
         <div class="guide-card-shell">
           <div class="guide-header-block">
             <div>
-              <div class="guide-main-title">📡 Rapsodo MLM2PRO Practice Matrix</div>
-              <div class="guide-sub-meta">Showing ${filtered.length} of ${sorted.length} saved session(s) · ${useClean ? 'Mishits filtered out' : 'All shots included'}</div>
+              <div class="guide-main-title">${headerTitle}</div>
+              <div class="guide-sub-meta">${headerSub}</div>
             </div>
+            ${activeSingle ? `<button type="button" class="home-mini-btn" onclick="setRapsodoMatrixRange(rapsodoMatrixRange)">◀ All Sessions</button>` : ''}
           </div>
 
           <div class="rapsodo-range-bar">
-            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'last5' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last5')">Last 5 Sessions</button>
-            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'last30d' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last30d')">Last 30 Days</button>
-            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'all' ? 'active' : ''}" onclick="setRapsodoMatrixRange('all')">All Time (${sorted.length})</button>
+            <button type="button" class="rap-range-btn ${!activeSingle && rapsodoMatrixRange === 'last5' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last5')">Last 5 Sessions</button>
+            <button type="button" class="rap-range-btn ${!activeSingle && rapsodoMatrixRange === 'last30d' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last30d')">Last 30 Days</button>
+            <button type="button" class="rap-range-btn ${!activeSingle && rapsodoMatrixRange === 'all' ? 'active' : ''}" onclick="setRapsodoMatrixRange('all')">All Time (${sorted.length})</button>
           </div>
 
           ${tableHtml}
 
           <details class="guide-note-item" open style="margin-top:10px;">
             <summary class="guide-note-summary">
-              <span>📋 Daily Rapsodo Session Log</span>
+              <span>📋 Daily Rapsodo Session Log (Tap a date to inspect)</span>
               <span style="color:#34d399; font-size:12px;">${sorted.length} total</span>
             </summary>
             <div class="guide-note-body">
@@ -5309,11 +5354,12 @@
 
       recent.forEach(sess => {
         Object.entries(sess.clubs || {}).forEach(([rawName, stats]) => {
+          const cleanName = cleanStoredRapsodoClubName(rawName);
           // Strip optional brand/model suffix like "Driver (Big Bertha)" -> "Driver"
-          const baseName = rawName.split(' (')[0].trim();
+          const baseName = cleanName.split(' (')[0].trim();
           // Re-attach loft degree if it matched a bag club like "PW (43°)"
           const matchedBag = CLUB_LIST.find(c =>
-            c.toLowerCase() === rawName.toLowerCase() ||
+            c.toLowerCase() === cleanName.toLowerCase() ||
             c.split(' (')[0].toLowerCase() === baseName.toLowerCase()
           ) || baseName;
 
