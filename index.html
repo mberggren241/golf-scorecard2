@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v4.9</title>
+  <title>Golf Scorecard & Stat Tracker v5.0</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1926,6 +1926,17 @@
       font-weight: 900;
       cursor: pointer;
     }
+    .live-sc-stats-btn {
+      background: linear-gradient(180deg, #8b5cf6 0%, #5b21b6 100%);
+      color: #ffffff;
+      border: 1px solid #c4b5fd;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
     .live-sc-table {
       width: 100%;
       min-width: 960px;
@@ -2369,7 +2380,7 @@
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
         <div class="welcome-sub-row">
-          <span class="welcome-ver">V4.9 · LIVE CLUB SUGGEST + 4 SHOTS + POST-ROUND STATS</span>
+          <span class="welcome-ver">V5.0 · SCORECARD LAUNCHED ROUND STATS + 4 SHOTS</span>
           <button type="button" id="ghStatusPill" class="gh-pill-btn" onclick="openSyncModal()">
             <span id="ghStatusDot" class="gh-pill-dot"></span>
             <span id="ghStatusText">Setup Auto-Sync</span>
@@ -2631,7 +2642,10 @@
           <div style="font-size:17px; font-weight:900; color:#34d399;" id="liveScTitle">Live Scorecard</div>
           <div style="font-size:11.5px; color:#a7f3d0;" id="liveScSubtitle">Tap any cell to edit · Swipe left/right for all 18 holes</div>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="live-sc-stats-btn" id="liveScStatsBtnTop" onclick="launchRoundStatsFromScorecard()">
+            📝 Round Stats
+          </button>
           <button type="button" class="live-sc-save-btn" id="liveScSaveBtnTop" onclick="saveScorecardEdits()">
             💾 Save Changes
           </button>
@@ -2649,6 +2663,9 @@
       </div>
 
       <div class="live-sc-actions-bottom">
+        <button type="button" class="nav-action-btn" style="background:linear-gradient(180deg, #8b5cf6 0%, #5b21b6 100%); border-color:#c4b5fd;" id="liveScStatsBtnBot" onclick="launchRoundStatsFromScorecard()">
+          📝 Round Stats
+        </button>
         <button type="button" class="nav-action-btn" style="background:#0284c7; border-color:#38bdf8;" id="liveScSaveBtnBot" onclick="saveScorecardEdits()">
           💾 Save Changes
         </button>
@@ -2713,7 +2730,13 @@
   <!-- ================= POST-ROUND STATS ENTRY MODAL ================= -->
   <div id="roundStatsModal" class="overlay-modal">
     <div class="rs-card">
-      <div class="rs-title-bar">Round Stats</div>
+      <div class="rs-title-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="width:86px;"></span>
+        <span>Round Stats</span>
+        <button type="button" id="rsTopReturnBtn" class="home-mini-btn" style="background:#071b29; border-color:#38bdf8; color:#bae6fd; font-size:11px; padding:5px 8px;" onclick="finishRoundStatsModal()">
+          ◀ Scorecard
+        </button>
+      </div>
       <div class="rs-hole-rail" id="rsHoleRail"></div>
 
       <div class="rs-meta-bar">
@@ -2777,7 +2800,7 @@
     <div class="bottom-bar">
       <button type="button" class="nav-action-btn" onclick="navigateRoundStatsHole(-1)">◀ Prev</button>
       <button type="button" class="nav-action-btn" onclick="navigateRoundStatsHole(1)">Next ▶</button>
-      <button type="button" class="nav-action-btn done-btn" onclick="finishRoundStatsModal()">✓ Done</button>
+      <button type="button" id="rsBottomDoneBtn" class="nav-action-btn done-btn" onclick="finishRoundStatsModal()">◀ Return to Scorecard</button>
     </div>
   </div>
 
@@ -3103,6 +3126,7 @@
     let roundStatsTargetRound = null;
     let roundStatsHistoryIdx = null; // null = activeRound, number = saved history index
     let roundStatsHole = 1;
+    let roundStatsFromScorecard = false;
 
     // GitHub Auto-Sync State
     let isGhSyncing = false;
@@ -5381,8 +5405,25 @@
     }
 
     /* ================= POST-ROUND STATS MODAL (PUTTS, CHIPS, SANDY, SCORE, FAIRWAY) ================= */
+    function launchRoundStatsFromScorecard() {
+      if (!scorecardEditRound) return;
+      roundStatsFromScorecard = true;
+      roundStatsHistoryIdx = scorecardEditHistoryIdx;
+      roundStatsTargetRound = scorecardEditRound;
+      roundStatsHole = (roundStatsHistoryIdx === null && activeHole) ? activeHole : 1;
+
+      const topBtn = document.getElementById('rsTopReturnBtn');
+      const botBtn = document.getElementById('rsBottomDoneBtn');
+      if (topBtn) topBtn.textContent = '◀ Scorecard';
+      if (botBtn) botBtn.textContent = '◀ Return to Scorecard';
+
+      renderRoundStatsHole();
+      document.getElementById('roundStatsModal').style.display = 'block';
+    }
+
     function openRoundStatsModal(historyIdx) {
       stopActiveGpsWatch();
+      roundStatsFromScorecard = false;
       if (typeof historyIdx === 'number') {
         const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
         if (!hist[historyIdx]) return;
@@ -5401,6 +5442,11 @@
         return;
       }
 
+      const topBtn = document.getElementById('rsTopReturnBtn');
+      const botBtn = document.getElementById('rsBottomDoneBtn');
+      if (topBtn) topBtn.textContent = '◀ Return';
+      if (botBtn) botBtn.textContent = '✓ Done';
+
       roundStatsHole = 1;
       renderRoundStatsHole();
       document.getElementById('roundStatsModal').style.display = 'block';
@@ -5408,6 +5454,19 @@
 
     function persistRoundStatsTarget() {
       if (!roundStatsTargetRound) return;
+      if (roundStatsFromScorecard) {
+        // Keep scorecardEditRound in sync; if it's the active round, also persist to activeRound
+        scorecardEditRound = roundStatsTargetRound;
+        if (roundStatsHistoryIdx === null && activeRound) {
+          activeRound = JSON.parse(JSON.stringify(scorecardEditRound));
+          saveActiveRound();
+          if (document.getElementById('scoringScreen').classList.contains('active')) {
+            renderHole();
+          }
+          scheduleGitHubSync();
+        }
+        return;
+      }
       if (roundStatsHistoryIdx !== null) {
         const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
         const counted = getCountedFlags(roundStatsTargetRound);
@@ -5639,6 +5698,12 @@
     function finishRoundStatsModal() {
       persistRoundStatsTarget();
       closeModal('roundStatsModal');
+      if (roundStatsFromScorecard && document.getElementById('liveScorecardModal').style.display === 'block') {
+        renderEditableScorecardTable();
+        roundStatsFromScorecard = false;
+        return;
+      }
+      roundStatsFromScorecard = false;
       if (document.getElementById('summaryModal').style.display === 'block') {
         openSummary();
       } else if (document.getElementById('roundsModal').style.display === 'block') {
@@ -6382,7 +6447,7 @@
 
       return {
         app: "golf-scorecard",
-        version: "4.9",
+        version: "5.0",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
