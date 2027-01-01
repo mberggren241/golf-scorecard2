@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v5.0</title>
+  <title>Golf Scorecard & Stat Tracker v5.1</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1531,6 +1531,101 @@
     }
     .sum-box .sub { font-size: 10px; text-transform: uppercase; color: var(--text-dim); font-weight: 700; }
     .sum-box .big { font-size: 22px; font-weight: 900; color: #fff; margin-top: 2px; }
+    .sum-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: start;
+    }
+    @media (max-width: 440px) {
+      .sum-detail-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sum-right-col {
+        grid-column: span 2;
+      }
+    }
+    .sum-stat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sum-stat-pill {
+      background: #07150f;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .sum-stat-pill .cnt {
+      font-size: 14px;
+      font-weight: 900;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 6px;
+      padding: 1px 7px;
+      min-width: 26px;
+      text-align: center;
+    }
+    .sum-sub-header {
+      background: #07150f;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f0fdf4;
+    }
+    .sum-fw-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .sum-mini-tile {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .sum-mini-tile .t-icon {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .sum-mini-tile .t-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 1px;
+    }
+    .sum-mini-tile .t-cnt {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      padding: 0 6px;
+    }
+    .sum-score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
 
     .enter-stats-launch-btn {
       background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
@@ -1730,6 +1825,9 @@
       gap: 3px;
       align-items: stretch;
     }
+    .rs-dist-row.chip-row {
+      grid-template-columns: 32px repeat(6, 1fr);
+    }
     .rs-row-tag {
       background: #0f364f;
       border: 1px solid #28658c;
@@ -1855,8 +1953,8 @@
     }
     .rs-fw-options {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
     .rs-fw-tile {
       background: #ffffff;
@@ -1975,6 +2073,27 @@
     .live-sc-olive th.sticky-col {
       background: #3f5221;
       color: #ffffff;
+    }
+    .live-sc-gps-dist td {
+      background: #d9f99d;
+      color: #1a2e05;
+      font-weight: 800;
+    }
+    .live-sc-gps-dist td.sticky-col {
+      background: #bef264;
+      color: #1a2e05;
+      font-weight: 900;
+    }
+    .sc-edit-gps-yds {
+      width: 40px;
+      padding: 2px 1px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid #84cc16;
+      border-radius: 3px;
+      background: #f7fee7;
+      color: #1a2e05;
     }
     .live-sc-white td {
       background: #ffffff;
@@ -2380,7 +2499,7 @@
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
         <div class="welcome-sub-row">
-          <span class="welcome-ver">V5.0 · SCORECARD LAUNCHED ROUND STATS + 4 SHOTS</span>
+          <span class="welcome-ver">V5.1 · GPS TEE-TO-GREEN ROW + FULL STATS SUMMARY</span>
           <button type="button" id="ghStatusPill" class="gh-pill-btn" onclick="openSyncModal()">
             <span id="ghStatusDot" class="gh-pill-dot"></span>
             <span id="ghStatusText">Setup Auto-Sync</span>
@@ -2680,8 +2799,8 @@
   <div id="summaryModal" class="overlay-modal">
     <div class="modal-card">
       <div class="modal-title">Round Summary</div>
-      <div id="summaryCourseSub" style="text-align:center; font-size:12px; color:#a7f3d0; margin-bottom:12px;"></div>
-      <div id="summaryHolesNote" style="display:none; text-align:center; font-size:12px; color:#fbbf24; margin-bottom:12px;"></div>
+      <div id="summaryCourseSub" style="text-align:center; font-size:12px; color:#a7f3d0; margin-bottom:10px;"></div>
+      <div id="summaryHolesNote" style="display:none; text-align:center; font-size:12px; color:#fbbf24; margin-bottom:10px;"></div>
 
       <div class="sum-grid">
         <div class="sum-box">
@@ -2704,22 +2823,33 @@
       <div class="sum-grid">
         <div class="sum-box">
           <div class="sub">Fairways</div>
-          <div class="big" id="sumFairways">0%</div>
+          <div class="big" id="sumFairways">N/A</div>
         </div>
         <div class="sum-box">
           <div class="sub">GIR</div>
-          <div class="big" id="sumGir">0%</div>
+          <div class="big" id="sumGir">N/A</div>
         </div>
         <div class="sum-box">
-          <div class="sub">Differential</div>
-          <div class="big" id="sumDiff">--</div>
+          <div class="sub"># Putts</div>
+          <div class="big" id="sumPutts">0</div>
+          <div class="sub" id="sumDiffSub"></div>
         </div>
       </div>
 
-      <div id="summaryExtraStats" style="display:none; text-align:center; font-size:11.5px; color:#93c5fd; margin-bottom:6px; font-weight:700;"></div>
+      <!-- Detailed Post-Round Stats Breakdown -->
+      <div class="sum-detail-grid" id="summaryDetailGrid">
+        <!-- Left Column: Putts Made (Final Putt Distance) -->
+        <div class="sum-stat-col" id="sumPuttsMadeCol"></div>
+
+        <!-- Middle Column: Chips Holed & Chip Proximity -->
+        <div class="sum-stat-col" id="sumChipsCol"></div>
+
+        <!-- Right Column: Fairways (Left, Right, Hit) + Score Breakdown -->
+        <div class="sum-stat-col sum-right-col" id="sumRightCol"></div>
+      </div>
 
       <div style="display:flex; flex-direction:column; gap:9px; margin-top:10px;">
-        <button type="button" class="enter-stats-launch-btn" onclick="openRoundStatsModal()">📝 Enter Round Stats</button>
+        <button type="button" class="nav-action-btn" style="background:linear-gradient(180deg, #fb923c 0%, #ea580c 100%); border-color:#fed7aa; font-size:15px;" onclick="openScorecardFromSummary()">View Scorecard</button>
         <button type="button" class="nav-action-btn done-btn" onclick="saveCompletedRound()">💾 Save Round to History</button>
         <button type="button" class="nav-action-btn" style="background:#0284c7; border-color:#38bdf8;" onclick="exportToCSV()">📥 Export Round to CSV</button>
         <button type="button" class="nav-action-btn" onclick="closeModal('summaryModal')">Return</button>
@@ -2730,9 +2860,9 @@
   <!-- ================= POST-ROUND STATS ENTRY MODAL ================= -->
   <div id="roundStatsModal" class="overlay-modal">
     <div class="rs-card">
-      <div class="rs-title-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="width:86px;"></span>
-        <span>Round Stats</span>
+      <div class="rs-title-bar" style="display:flex; justify-content:space-between; align-items:center; gap:6px; text-align:left;">
+        <div id="rsCourseBanner" style="font-size:10.5px; font-weight:800; color:#86efac; line-height:1.2; max-width:44%;">Course (Tees) · Date</div>
+        <span style="font-size:16px; font-weight:900; text-align:center;">Round Stats</span>
         <button type="button" id="rsTopReturnBtn" class="home-mini-btn" style="background:#071b29; border-color:#38bdf8; color:#bae6fd; font-size:11px; padding:5px 8px;" onclick="finishRoundStatsModal()">
           ◀ Scorecard
         </button>
@@ -4783,6 +4913,7 @@
           par: p,
           hcp: c.hcp ? Number(c.hcp[i] || (i + 1)) : (i + 1),
           yards: Number(t.yards[i] || 380),
+          teeToGreenYards: null,
           calcHoleDistance: null,
           teeClub: p === 3 ? '7-Iron' : 'Driver',
           shot1Yards: null,
@@ -5146,7 +5277,9 @@
 
       if (targetType === 'p0') {
         h.gpsPoints.p0 = { lat: fix.lat, lng: fix.lng, accFt: fix.accFt };
-        h.calcHoleDistance = computeDistanceToGreenForHole(h, h.gpsPoints.p0);
+        const teeDist = computeDistanceToGreenForHole(h, h.gpsPoints.p0);
+        h.calcHoleDistance = teeDist;
+        h.teeToGreenYards = teeDist;
       } else {
         const prevKey = `p${shotNum - 1}`;
         const pointKey = `p${shotNum}`;
@@ -5326,6 +5459,7 @@
       if (h.gpsPoints.p0) {
         if (!confirm("Clear the saved tee box position for this hole?")) return;
         delete h.gpsPoints.p0;
+        h.teeToGreenYards = null;
         h.calcHoleDistance = computeDistanceToGreenForHole(h, null);
         saveActiveRound();
         loadHole(activeHole);
@@ -5508,14 +5642,22 @@
         rail.appendChild(pill);
       });
 
+      const bannerEl = document.getElementById('rsCourseBanner');
+      if (bannerEl) {
+        bannerEl.textContent = `${rnd.courseName} (${rnd.teeName}) · ${rnd.date}`;
+      }
+
       document.getElementById('rsHoleHeader').textContent = `Hole #${h.hole}`;
       [3, 4, 5].forEach(p => {
         const b = document.getElementById(`rsParBtn${p}`);
         if (b) b.classList.toggle('active', Number(h.par) === p);
       });
 
-      const gpsText = (h.calcHoleDistance !== null && h.calcHoleDistance !== undefined)
-        ? `GPS: ${h.calcHoleDistance} yds`
+      const gpsDisp = (h.teeToGreenYards !== null && h.teeToGreenYards !== undefined)
+        ? h.teeToGreenYards
+        : h.calcHoleDistance;
+      const gpsText = (gpsDisp !== null && gpsDisp !== undefined)
+        ? `GPS: ${gpsDisp} yds`
         : `Card: ${h.yards} yds`;
       document.getElementById('rsGpsDistHeader').textContent = gpsText;
 
@@ -5543,17 +5685,18 @@
         `;
       }
 
-      // Chips Details (C1 - C2)
+      // Chips Details (C1 - C2: Holed + 5 distance buckets)
+      const CHIP_OPTIONS = ["Holed", ...DIST_BUCKETS];
       const chipsGrid = document.getElementById('rsChipsGrid');
       chipsGrid.innerHTML = '';
       for (let cIdx = 0; cIdx < 2; cIdx++) {
         const selectedBucket = h.chipDists[cIdx] || '';
-        const cells = DIST_BUCKETS.map(bucket => `
+        const cells = CHIP_OPTIONS.map(bucket => `
           <button type="button" class="rs-dist-cell ${selectedBucket === bucket ? 'active' : ''}"
             onclick="toggleRoundStatsDist('chip', ${cIdx}, '${bucket}')">${bucket}</button>
         `).join('');
         chipsGrid.innerHTML += `
-          <div class="rs-dist-row">
+          <div class="rs-dist-row chip-row">
             <div class="rs-row-tag">C${cIdx + 1}</div>
             ${cells}
           </div>
@@ -5587,7 +5730,7 @@
         `;
       }
 
-      // Fairway Direction (Left, Hit, Right, Short)
+      // Fairway Direction (Left, Hit, Right)
       const fwDir = h.fairwayDir || (h.fairway === 'yes' ? 'hit' : '');
       const isPar3 = Number(h.par) === 3;
       document.getElementById('rsFairwayLabelBox').innerHTML = isPar3
@@ -5597,8 +5740,7 @@
       const fwDefs = [
         { key: 'left', icon: '↶', cls: 'miss', label: 'Left' },
         { key: 'hit', icon: '✓', cls: 'hit', label: 'Hit' },
-        { key: 'right', icon: '↷', cls: 'miss', label: 'Right' },
-        { key: 'short', icon: '↓', cls: 'miss', label: 'Short' }
+        { key: 'right', icon: '↷', cls: 'miss', label: 'Right' }
       ];
       document.getElementById('rsFairwayOptions').innerHTML = fwDefs.map(f => `
         <button type="button" class="rs-fw-tile ${fwDir === f.key ? 'active' : ''}" onclick="setRoundStatsFairway('${f.key}')">
@@ -5655,12 +5797,14 @@
       arr[idx] = (arr[idx] === bucket) ? '' : bucket;
       h.played = true;
 
-      // Auto-sync putt count if user taps P2/P3/P4
+      // Auto-sync putt count if user taps P2/P3/P4, or if a chip was Holed
       if (kind === 'putt') {
         const filledPutts = h.puttDists.filter(Boolean).length;
         if (filledPutts > (h.putts || 0)) {
           h.putts = filledPutts;
         }
+      } else if (kind === 'chip' && bucket === 'Holed' && arr[idx] === 'Holed') {
+        if (h.putts === null || h.putts === undefined) h.putts = 0;
       }
       persistRoundStatsTarget();
       renderRoundStatsHole();
@@ -5806,7 +5950,7 @@
         h.score = rawVal === '' ? h.par : Math.max(1, parseInt(rawVal, 10) || h.par);
       } else if (field === 'putts') {
         h.putts = rawVal === '' ? null : Math.max(0, parseInt(rawVal, 10) || 0);
-      } else if (field === 'shot1Yards' || field === 'shot2Yards' || field === 'shot3Yards' || field === 'shot4Yards') {
+      } else if (field === 'teeToGreenYards' || field === 'shot1Yards' || field === 'shot2Yards' || field === 'shot3Yards' || field === 'shot4Yards') {
         h[field] = rawVal === '' ? null : (parseInt(rawVal, 10) || null);
       } else if (field === 'fairway') {
         h.fairway = rawVal;
@@ -5940,8 +6084,26 @@
         buildRowCells((h) => `<th>${h.hole}</th>`, 'OUT', 'IN', 'TOT', false)
       }</tr>`;
 
+      let outGpsYds = 0, inGpsYds = 0, hasAnyGpsYds = false;
+      for (let i = 0; i < 9; i++) {
+        const gy = Number(holes[i].teeToGreenYards || 0);
+        if (gy > 0) { outGpsYds += gy; hasAnyGpsYds = true; }
+      }
+      for (let i = 9; i < 18; i++) {
+        const gy = Number(holes[i].teeToGreenYards || 0);
+        if (gy > 0) { inGpsYds += gy; hasAnyGpsYds = true; }
+      }
+      const totGpsYds = outGpsYds + inGpsYds;
+
       const teeYdsRow = `<tr class="live-sc-olive"><td class="sticky-col">${teeShort}</td>${
         buildRowCells((h) => `<td>${h.yards}</td>`, outYds, inYds, totYds, false)
+      }</tr>`;
+
+      const gpsDistRow = `<tr class="live-sc-gps-dist"><td class="sticky-col">Distance to Green</td>${
+        buildRowCells((h, i) => {
+          const val = (h.teeToGreenYards !== null && h.teeToGreenYards !== undefined && h.teeToGreenYards !== '') ? h.teeToGreenYards : '';
+          return `<td><input type="number" min="1" max="999" class="sc-edit-gps-yds" value="${val}" onchange="onScorecardCellEdit(${i}, 'teeToGreenYards', this.value)"></td>`;
+        }, hasAnyGpsYds ? outGpsYds : '', hasAnyGpsYds ? inGpsYds : '', hasAnyGpsYds ? totGpsYds : '', false)
       }</tr>`;
 
       const hcpRow = `<tr class="live-sc-olive"><td class="sticky-col">HCP</td>${
@@ -6028,6 +6190,7 @@
         <thead>${holeRow}</thead>
         <tbody>
           ${teeYdsRow}
+          ${gpsDistRow}
           ${hcpRow}
           ${parRow}
           ${scoreRow}
@@ -6077,27 +6240,58 @@
       const counted = getCountedFlags(rnd);
       let fScore = 0, fPar = 0, bScore = 0, bPar = 0, fCount = 0, bCount = 0;
       let fwHits = 0, fwOpp = 0, girHits = 0, girOpp = 0;
-      let totalPutts = 0, puttHoles = 0, sandyCount = 0;
-      let missLeft = 0, missRight = 0, missShort = 0;
+      let totalPutts = 0, puttHoles = 0;
+      let fwLeft = 0, fwRight = 0, fwHitCount = 0;
+
+      const puttsMadeCounts = { "< 5ft": 0, "5-10 ft": 0, "10-20 ft": 0, "20-30 ft": 0, "30+ ft": 0 };
+      const chipCounts = { "Holed": 0, "< 5ft": 0, "5-10 ft": 0, "10-20 ft": 0, "20-30 ft": 0, "30+ ft": 0 };
+      const scoreTypeCounts = { hio: 0, eagle: 0, birdie: 0, par: 0, bogey: 0, dbogey: 0, tbogey: 0, qbogey: 0 };
 
       rnd.holes.forEach((h, idx) => {
         if (!counted[idx]) return;
         const sc = Number(h.score || h.par);
         const pr = Number(h.par || 4);
+        const diff = sc - pr;
         if (idx < 9) { fScore += sc; fPar += pr; fCount++; }
         else { bScore += sc; bPar += pr; bCount++; }
-        if (h.fairway === 'yes') fwHits++;
+
+        if (sc === 1) scoreTypeCounts.hio++;
+        else if (diff <= -2) scoreTypeCounts.eagle++;
+        else if (diff === -1) scoreTypeCounts.birdie++;
+        else if (diff === 0) scoreTypeCounts.par++;
+        else if (diff === 1) scoreTypeCounts.bogey++;
+        else if (diff === 2) scoreTypeCounts.dbogey++;
+        else if (diff === 3) scoreTypeCounts.tbogey++;
+        else scoreTypeCounts.qbogey++;
+
+        if (h.fairway === 'yes') { fwHits++; fwHitCount++; }
         if (h.fairway === 'yes' || h.fairway === 'no') fwOpp++;
-        if (h.fairwayDir === 'left') missLeft++;
-        if (h.fairwayDir === 'right') missRight++;
-        if (h.fairwayDir === 'short') missShort++;
+        if (h.fairwayDir === 'left') fwLeft++;
+        if (h.fairwayDir === 'right') fwRight++;
+
         if (h.gir === 'yes') girHits++;
         if (h.gir === 'yes' || h.gir === 'no') girOpp++;
+
         if (h.putts !== null && h.putts !== undefined) {
           totalPutts += Number(h.putts);
           puttHoles++;
         }
-        if (h.sandy === 'yes') sandyCount++;
+
+        // Last putt gets credit for holing out
+        const pd = Array.isArray(h.puttDists) ? h.puttDists.filter(Boolean) : [];
+        const pCount = (h.putts !== null && h.putts !== undefined) ? Number(h.putts) : pd.length;
+        if (pCount > 0 && pd.length > 0) {
+          const lastPuttDist = (pCount <= pd.length && pd[pCount - 1]) ? pd[pCount - 1] : pd[pd.length - 1];
+          if (puttsMadeCounts[lastPuttDist] !== undefined) {
+            puttsMadeCounts[lastPuttDist]++;
+          }
+        }
+
+        // Chip proximity & holed chips
+        const cd = Array.isArray(h.chipDists) ? h.chipDists.filter(Boolean) : [];
+        cd.forEach(cBucket => {
+          if (chipCounts[cBucket] !== undefined) chipCounts[cBucket]++;
+        });
       });
 
       const nCounted = fCount + bCount;
@@ -6127,23 +6321,96 @@
       document.getElementById('totalParDiff').textContent = sideLabel(nCounted, totScore - totPar, 18);
       document.getElementById('sumFairways').textContent = fwOpp ? `${Math.round((fwHits / fwOpp) * 100)}%` : 'N/A';
       document.getElementById('sumGir').textContent = girOpp ? `${Math.round((girHits / girOpp) * 100)}%` : 'N/A';
-      document.getElementById('sumDiff').textContent = diff;
+      document.getElementById('sumPutts').textContent = puttHoles > 0 ? totalPutts : '--';
+      document.getElementById('sumDiffSub').textContent = diff !== '--' ? `Diff ${diff}` : '';
 
-      const extraEl = document.getElementById('summaryExtraStats');
-      const extraParts = [];
-      if (puttHoles > 0) extraParts.push(`Putts: ${totalPutts}`);
-      if (sandyCount > 0) extraParts.push(`Sandies: ${sandyCount}`);
-      if (missLeft || missRight || missShort) {
-        extraParts.push(`Misses: ${missLeft}L / ${missRight}R / ${missShort}S`);
-      }
-      if (extraParts.length > 0) {
-        extraEl.style.display = 'block';
-        extraEl.textContent = extraParts.join(' · ');
-      } else {
-        extraEl.style.display = 'none';
-      }
+      // Left column: Putts made <5 ft .. 30+ ft
+      const puttLabels = [
+        { key: "< 5ft", label: "Putts made <5 ft" },
+        { key: "5-10 ft", label: "Putts made 5-10 ft" },
+        { key: "10-20 ft", label: "Putts made 10-20 ft" },
+        { key: "20-30 ft", label: "Putts made 20-30 ft" },
+        { key: "30+ ft", label: "Putts made 30+ ft" }
+      ];
+      document.getElementById('sumPuttsMadeCol').innerHTML = puttLabels.map(p => `
+        <div class="sum-stat-pill">
+          <span>${p.label}</span>
+          <span class="cnt">${puttsMadeCounts[p.key]}</span>
+        </div>
+      `).join('');
+
+      // Middle column: Chips holed + Chips <5 ft .. 30+ ft
+      const chipLabels = [
+        { key: "Holed", label: "Chips holed" },
+        { key: "< 5ft", label: "Chips <5 ft" },
+        { key: "5-10 ft", label: "Chips 5-10 ft" },
+        { key: "10-20 ft", label: "Chips 10-20 ft" },
+        { key: "20-30 ft", label: "Chips 20-30 ft" },
+        { key: "30+ ft", label: "Chips 30+ ft" }
+      ];
+      document.getElementById('sumChipsCol').innerHTML = chipLabels.map(c => `
+        <div class="sum-stat-pill">
+          <span>${c.label}</span>
+          <span class="cnt">${chipCounts[c.key]}</span>
+        </div>
+      `).join('');
+
+      // Right column: Fairways (Left, Right, Hit) + Score Breakdown
+      const scoreCards = [
+        { num: "1", cls: "eagle", lbl: "Hole in 1", cnt: scoreTypeCounts.hio },
+        { num: "2", cls: "eagle", lbl: "Eagle", cnt: scoreTypeCounts.eagle },
+        { num: "3", cls: "birdie", lbl: "Birdie", cnt: scoreTypeCounts.birdie },
+        { num: "4", cls: "par", lbl: "Par", cnt: scoreTypeCounts.par },
+        { num: "5", cls: "bogey", lbl: "Bogey", cnt: scoreTypeCounts.bogey },
+        { num: "6", cls: "bogey", lbl: "D.bogey", cnt: scoreTypeCounts.dbogey },
+        { num: "7", cls: "bogey", lbl: "T.Bogey", cnt: scoreTypeCounts.tbogey },
+        { num: "8+", cls: "bogey", lbl: "Q.Bogey", cnt: scoreTypeCounts.qbogey }
+      ];
+
+      document.getElementById('sumRightCol').innerHTML = `
+        <div class="sum-sub-header">Fairways</div>
+        <div class="sum-fw-trio">
+          <div class="sum-mini-tile">
+            <span class="t-icon" style="color:#dc2626;">↶</span>
+            <span class="t-lbl">Left</span>
+            <span class="t-cnt">${fwLeft}</span>
+          </div>
+          <div class="sum-mini-tile">
+            <span class="t-icon" style="color:#dc2626;">↷</span>
+            <span class="t-lbl">Right</span>
+            <span class="t-cnt">${fwRight}</span>
+          </div>
+          <div class="sum-mini-tile">
+            <span class="t-icon" style="color:#16a34a;">✓</span>
+            <span class="t-lbl">Hit</span>
+            <span class="t-cnt">${fwHitCount}</span>
+          </div>
+        </div>
+        <div class="sum-sub-header">Score</div>
+        <div class="sum-score-grid">
+          ${scoreCards.map(s => `
+            <div class="sum-mini-tile">
+              <span class="rs-score-badge ${s.cls}" style="width:18px; height:18px; font-size:10px; margin-bottom:1px;">${s.num}</span>
+              <span class="t-lbl" style="font-size:7.5px;">${s.lbl}</span>
+              <span class="t-cnt">${s.cnt}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
 
       document.getElementById('summaryModal').style.display = 'block';
+    }
+
+    function openScorecardFromSummary() {
+      closeModal('summaryModal');
+      if (activeRound) {
+        openLiveScorecardModal();
+      } else {
+        const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+        if (hist.length > 0) {
+          loadHistoryRoundToScorecard(0);
+        }
+      }
     }
 
     function saveCompletedRound() {
@@ -6342,7 +6609,7 @@
       if (!rnd) return;
       const counted = getCountedFlags(rnd);
       const headers = [
-        "Course", "Tee", "Date", "Hole", "Par", "HCP", "Yards", "Distance to Green (GPS)",
+        "Course", "Tee", "Date", "Hole", "Par", "HCP", "Yards", "Tee to Green (GPS)", "Remaining to Green (GPS)",
         "Score", "Putts", "P1 Dist", "P2 Dist", "P3 Dist", "P4 Dist",
         "Chip 1 Dist", "Chip 2 Dist", "Sandy",
         "Fairway", "Fairway Dir", "GIR",
@@ -6356,7 +6623,7 @@
         const cd = Array.isArray(h.chipDists) ? h.chipDists : [];
         rows.push([
           `"${rnd.courseName}"`, `"${rnd.teeName}"`, rnd.date,
-          h.hole, h.par, h.hcp, h.yards, h.calcHoleDistance || '',
+          h.hole, h.par, h.hcp, h.yards, h.teeToGreenYards || '', h.calcHoleDistance || '',
           h.score, h.putts ?? '',
           `"${pd[0] || ''}"`, `"${pd[1] || ''}"`, `"${pd[2] || ''}"`, `"${pd[3] || ''}"`,
           `"${cd[0] || ''}"`, `"${cd[1] || ''}"`, `"${h.sandy || ''}"`,
@@ -6447,7 +6714,7 @@
 
       return {
         app: "golf-scorecard",
-        version: "5.0",
+        version: "5.1",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
