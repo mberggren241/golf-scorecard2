@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Golf Scorecard & Stat Tracker v4.7</title>
+  <title>Golf Scorecard & Stat Tracker v4.8</title>
   <style>
     :root {
       --bg: #07130e;
@@ -1201,7 +1201,7 @@
       border-color: var(--accent);
     }
 
-    /* ================= 4. PRACTICE GUIDES SCREEN ================= */
+    /* ================= 4. PRACTICE GUIDES & RAPSODO MLM2PRO SCREEN ================= */
     #guidesScreen {
       background: var(--bg);
       padding: 14px 12px 44px 12px;
@@ -1227,7 +1227,7 @@
     .guide-selector-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       align-items: center;
     }
     .guide-select-dropdown {
@@ -1251,6 +1251,103 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+    /* MLM2PRO CSV Import Card inside Practice Guides */
+    .rapsodo-import-card {
+      background: linear-gradient(180deg, #0b241b 0%, #071611 100%);
+      border: 1.5px solid #34d399;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    .rapsodo-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rapsodo-badge-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rapsodo-import-btn {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border: 1.5px solid #6ee7b7;
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .rapsodo-import-btn:active {
+      transform: scale(0.98);
+    }
+    .rapsodo-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(52, 211, 153, 0.22);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+    .rapsodo-filter-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+    .rapsodo-session-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: #86efac;
+    }
+    .rapsodo-range-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rap-range-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid #1b3d30;
+      background: #07150f;
+      color: #9ca3af;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .rap-range-btn.active {
+      background: #065f46;
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+    .rap-session-item {
+      background: #07150f;
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .guide-card-shell {
       background: var(--card-bg);
@@ -1614,6 +1711,16 @@
       color: #34d399;
       font-weight: 800;
     }
+    .col-gps-avg {
+      background: rgba(2, 132, 199, 0.18);
+      color: #7dd3fc;
+      font-weight: 900;
+    }
+    .col-rap-carry {
+      background: rgba(139, 92, 246, 0.18);
+      color: #ddd6fe;
+      font-weight: 900;
+    }
 
     .round-item {
       background: #07150f;
@@ -1860,7 +1967,7 @@
       <div class="welcome-header">
         <div class="welcome-title">Welcome to the Golf-Scorecard</div>
         <div class="welcome-sub-row">
-          <span class="welcome-ver">V4.7 · 1-CLICK GITHUB AUTO-SYNC</span>
+          <span class="welcome-ver">V4.8 · MLM2PRO CSV + GITHUB AUTO-SYNC</span>
           <button type="button" id="ghStatusPill" class="gh-pill-btn" onclick="openSyncModal()">
             <span id="ghStatusDot" class="gh-pill-dot"></span>
             <span id="ghStatusText">Setup Auto-Sync</span>
@@ -2097,6 +2204,25 @@
         <button type="button" class="home-mini-btn" onclick="showScreen('welcomeScreen')">🏠 Home</button>
       </div>
 
+      <!-- Rapsodo MLM2PRO Direct .CSV Importer -->
+      <div class="rapsodo-import-card">
+        <div class="rapsodo-top-row">
+          <div class="rapsodo-badge-title">📡 Rapsodo MLM2PRO Session Sync</div>
+          <button type="button" class="rapsodo-import-btn" onclick="triggerRapsodoCsvImport()">
+            📂 Import Rapsodo .CSV
+          </button>
+        </div>
+        <div class="rapsodo-options-row">
+          <label class="rapsodo-filter-label">
+            <input type="checkbox" id="rapsodoFilterMishits" checked onchange="onRapsodoFilterToggle()">
+            Exclude mishits (&lt; 65% of club max carry)
+          </label>
+          <span class="rapsodo-session-count" id="rapsodoSessionCountBadge">0 sessions</span>
+        </div>
+        <div id="rapsodoImportStatus" class="sync-status-msg" style="margin-top:6px;"></div>
+        <input type="file" id="rapsodoCsvInput" accept=".csv,text/csv" multiple style="display:none;" onchange="handleRapsodoCsvFiles(event)">
+      </div>
+
       <div class="guide-selector-row">
         <select id="guideSelector" class="guide-select-dropdown" onchange="renderSelectedGuide()"></select>
         <button type="button" class="guide-add-btn" onclick="openSyncModal()">➕ Add Guide</button>
@@ -2197,7 +2323,10 @@
   <!-- ================= CLUB YARDAGES MATRIX MODAL ================= -->
   <div id="clubModal" class="overlay-modal">
     <div class="modal-card">
-      <div class="modal-title">Actual Club Yardages (5-Round Avg)</div>
+      <div class="modal-title">Club Yardages: On-Course GPS vs. Rapsodo</div>
+      <div id="clubMatrixSub" style="text-align:center; font-size:11.5px; color:#a7f3d0; margin:-8px 0 12px 0;">
+        5-Round On-Course GPS Total Avg alongside Rapsodo MLM2PRO Carry Avg
+      </div>
       <div style="overflow-x:auto;">
         <table class="matrix-table" id="clubMatrixTable"></table>
       </div>
@@ -2226,7 +2355,7 @@
           <span id="ghModalBadge" style="font-size:11px; color:#86efac;">Not Connected</span>
         </div>
         <div class="sync-sec-desc">
-          Connect your GitHub Golf Scorecard repository once per device. Every round, score edit, course, video, or GPS coordinate automatically syncs across your phone, Surface, and PC via <code>golf-sync.json</code>.
+          Connect your GitHub Golf Scorecard repository once per device. Every round, score edit, course, video, Rapsodo session, or GPS coordinate automatically syncs across your phone, Surface, and PC via <code>golf-sync.json</code>.
         </div>
         <div class="gh-input-row">
           <input type="text" id="ghRepoInput" class="gh-field-input" placeholder="Repo name (e.g., golf-scorecard2)" value="golf-scorecard2">
@@ -2478,6 +2607,7 @@
     const STORAGE_CUSTOM_GUIDES = "golf_scorecard_custom_guides_v1";
     const STORAGE_SAVED_VIDEOS = "golf_scorecard_saved_videos_v1";
     const STORAGE_DELETED_ROUNDS = "golf_scorecard_deleted_rounds_v1";
+    const STORAGE_RAPSODO_SESSIONS = "golf_scorecard_rapsodo_v1";
 
     // GitHub 1-Click Auto-Sync Storage Keys
     const STORAGE_GH_TOKEN = "golf_scorecard_gh_token_v1";
@@ -2491,6 +2621,8 @@
     let customPhotoOverrides = {};
     let customGuides = {};
     let savedVideos = [];
+    let rapsodoSessions = [];
+    let rapsodoMatrixRange = "last5"; // 'last5' | 'last30d' | 'all'
     let photoTargetCourseKey = null;
     let thumbTargetVideoId = null;
     let activeRound = null;
@@ -2579,7 +2711,7 @@
         },
         cache: "no-store"
       });
-      if (res.status === 404) return null; // File doesn't exist yet in repo
+      if (res.status === 404) return null;
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || `GitHub HTTP ${res.status}`);
@@ -2608,7 +2740,6 @@
       setGhPillState("syncing", "Syncing...");
 
       try {
-        // 1. Check if remote golf-sync.json already exists and merge its data first so nothing is overwritten
         const existing = await fetchRemoteSyncFile(token, repo);
         let remoteSha = null;
         if (existing) {
@@ -2618,7 +2749,6 @@
           }
         }
 
-        // 2. Build full payload (always including photos for cloud sync)
         const photoBox = document.getElementById("exportIncludePhotos");
         const prevChecked = photoBox ? photoBox.checked : true;
         if (photoBox) photoBox.checked = true;
@@ -2686,7 +2816,6 @@
         if (!silent) setGhPillState("syncing", "Pulling...");
         const existing = await fetchRemoteSyncFile(token, repo);
         if (!existing) {
-          // First time connecting to a fresh repo—push local data up to create golf-sync.json
           await pushToGitHubNow(!silent);
           return;
         }
@@ -2738,7 +2867,14 @@
     }
 
     function getAllGuides() {
-      return Object.assign({}, BUILTIN_GUIDES, customGuides);
+      const base = {};
+      if (rapsodoSessions.length > 0) {
+        base["rapsodo_live_matrix"] = {
+          title: `📡 Rapsodo MLM2PRO Practice Matrix (${rapsodoSessions.length} session${rapsodoSessions.length === 1 ? "" : "s"})`,
+          isRapsodoMatrix: true
+        };
+      }
+      return Object.assign(base, BUILTIN_GUIDES, customGuides);
     }
 
     function extractStateInfo(courseObj) {
@@ -2788,6 +2924,14 @@
           if (Array.isArray(parsedVideos)) savedVideos = parsedVideos;
         }
       } catch (e) {}
+
+      try {
+        const rawRap = localStorage.getItem(STORAGE_RAPSODO_SESSIONS);
+        if (rawRap) {
+          const parsedRap = JSON.parse(rawRap);
+          if (Array.isArray(parsedRap)) rapsodoSessions = parsedRap;
+        }
+      } catch (e) {}
     }
 
     let storageFailures = [];
@@ -2835,6 +2979,13 @@
       return ok;
     }
 
+    function saveRapsodoSessions(skipGh) {
+      rapsodoSessions.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      const ok = trySave(STORAGE_RAPSODO_SESSIONS, JSON.stringify(rapsodoSessions), 'Rapsodo sessions');
+      if (ok && !skipGh) scheduleGitHubSync();
+      return ok;
+    }
+
     function loadDeletedRounds() {
       try {
         const o = JSON.parse(localStorage.getItem(STORAGE_DELETED_ROUNDS) || '{}');
@@ -2850,6 +3001,498 @@
       const ok = trySave(STORAGE_DELETED_ROUNDS, JSON.stringify(map), 'deleted-round markers');
       if (ok && !skipGh) scheduleGitHubSync();
       return ok;
+    }
+
+    /* ================= RAPSODO MLM2PRO CSV PARSER & PRACTICE MATRIX ================= */
+    function triggerRapsodoCsvImport() {
+      const input = document.getElementById('rapsodoCsvInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function onRapsodoFilterToggle() {
+      if (document.getElementById('guidesScreen').classList.contains('active')) {
+        renderSelectedGuide();
+      }
+    }
+
+    function parseCsvLines(text) {
+      const rows = [];
+      let cur = '';
+      let inQuotes = false;
+      let row = [];
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cur.trim());
+          cur = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(cur.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function extractDateFromRapsodoFilename(filename) {
+      const name = String(filename || '');
+      // Match YYYY-MM-DD or YYYY_MM_DD or YYYYMMDD
+      let m = name.match(/(20\d{2})[-_](\d{1,2})[-_](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      m = name.match(/(20\d{2})(\d{2})(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      // Match MM-DD-YYYY or MM_DD_YYYY
+      m = name.match(/(\d{1,2})[-_](\d{1,2})[-_](20\d{2})/);
+      if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function normalizeRapsodoClubLabel(clubType, clubBrand, clubModel) {
+      const ct = String(clubType || '').trim();
+      const cb = String(clubBrand || '').trim();
+      const cm = String(clubModel || '').trim();
+      if (!ct) return 'Unknown Club';
+
+      // Standardize common MLM2PRO Club Type labels to match golf bag
+      const low = ct.toLowerCase();
+      let base = ct;
+      if (low === 'driver' || low === 'dr') base = 'Driver';
+      else if (/^3\s*w|^3-?wood/i.test(ct)) base = '3-Wood';
+      else if (/^5\s*w|^5-?wood/i.test(ct)) base = '5-Wood';
+      else if (/^3\s*h|^3-?hybrid/i.test(ct)) base = '3-Hybrid';
+      else if (/^4\s*h|^4-?hybrid/i.test(ct)) base = '4-Hybrid';
+      else if (/^5\s*h|^5-?hybrid/i.test(ct)) base = '5-Hybrid';
+      else if (/^([3-9])\s*i(?:ron)?$/i.test(ct)) base = `${ct.match(/^([3-9])/)[1]}-Iron`;
+      else if (low === 'pw' || low === 'pitching wedge') base = 'PW (43°)';
+      else if (low === 'aw' || low === 'gw' || low === 'approach wedge' || low === 'gap wedge') base = 'AW (49°)';
+      else if (low === 'sw' || low === 'sand wedge') base = 'SW (56°)';
+      else if (low === 'lw' || low === 'lob wedge') base = 'LW (60°)';
+
+      // Append brand/model tag only if present and distinct (e.g., "Driver (Big Bertha)")
+      const extra = [cb, cm].filter(Boolean).join(' ').trim();
+      if (extra && !base.toLowerCase().includes(extra.toLowerCase())) {
+        return `${base} (${extra})`;
+      }
+      return base;
+    }
+
+    function parseNumCell(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).replace(/[^0-9.-]/g, '');
+      return cleaned === '' ? NaN : Number(cleaned);
+    }
+
+    function parseSingleRapsodoCsv(csvText, filename) {
+      const rows = parseCsvLines(csvText);
+      if (rows.length < 2) return null;
+
+      // Find the header row (MLM2PRO exports sometimes have metadata rows above headers)
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const lowerCells = rows[i].map(c => c.toLowerCase());
+        if (lowerCells.some(c => c.includes('club type') || c === 'club') &&
+            lowerCells.some(c => c.includes('carry'))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx < 0) return null;
+
+      const headers = rows[headerIdx].map(h => h.toLowerCase());
+      const findCol = (preds) => headers.findIndex(h => preds.some(p => p(h)));
+
+      const colClubType = findCol([h => h === 'club type', h => h === 'club']);
+      const colClubBrand = findCol([h => h === 'club brand', h => h === 'brand']);
+      const colClubModel = findCol([h => h === 'club model', h => h === 'model']);
+      const colCarry = findCol([h => h.includes('carry')]);
+      const colTotal = findCol([h => h.includes('total')]);
+      const colBallSpd = findCol([h => h.includes('ball speed')]);
+      const colClubSpd = findCol([h => h.includes('club speed') || h.includes('swing speed')]);
+      const colSmash = findCol([h => h.includes('smash')]);
+      const colLaunch = findCol([h => h.includes('launch angle') || h === 'launch']);
+      const colSpin = findCol([h => h.includes('spin rate') || h === 'spin']);
+      const colDate = findCol([h => h === 'date' || h.includes('session date') || h.includes('timestamp')]);
+
+      if (colClubType < 0 || colCarry < 0) return null;
+
+      let sessionDate = extractDateFromRapsodoFilename(filename);
+      const shots = [];
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const line = rows[r];
+        if (!line || line.length <= colCarry) continue;
+        const clubRaw = line[colClubType] || '';
+        if (!clubRaw || /^(average|avg|std|total|summary)/i.test(clubRaw)) continue;
+
+        const carry = parseNumCell(line[colCarry]);
+        if (!(carry > 0 && carry < 450)) continue;
+
+        if (colDate >= 0 && line[colDate]) {
+          const dMatch = String(line[colDate]).match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+          if (dMatch) {
+            sessionDate = `${dMatch[1]}-${dMatch[2].padStart(2, '0')}-${dMatch[3].padStart(2, '0')}`;
+          }
+        }
+
+        const total = colTotal >= 0 ? parseNumCell(line[colTotal]) : NaN;
+        const ballSpd = colBallSpd >= 0 ? parseNumCell(line[colBallSpd]) : NaN;
+        const clubSpd = colClubSpd >= 0 ? parseNumCell(line[colClubSpd]) : NaN;
+        const smash = colSmash >= 0 ? parseNumCell(line[colSmash]) : NaN;
+        const launch = colLaunch >= 0 ? parseNumCell(line[colLaunch]) : NaN;
+        const spin = colSpin >= 0 ? parseNumCell(line[colSpin]) : NaN;
+
+        const clubLabel = normalizeRapsodoClubLabel(
+          clubRaw,
+          colClubBrand >= 0 ? line[colClubBrand] : '',
+          colClubModel >= 0 ? line[colClubModel] : ''
+        );
+
+        shots.push({
+          club: clubLabel,
+          carry: carry,
+          total: total > 0 && total < 500 ? total : NaN,
+          ballSpd: ballSpd > 0 && ballSpd < 250 ? ballSpd : NaN,
+          clubSpd: clubSpd > 0 && clubSpd < 180 ? clubSpd : NaN,
+          smash: smash > 0.5 && smash < 1.65 ? smash : NaN,
+          launch: !isNaN(launch) && launch >= -5 && launch <= 65 ? launch : NaN,
+          spin: spin > 0 && spin < 18000 ? spin : NaN
+        });
+      }
+
+      if (shots.length === 0) return null;
+      return { date: sessionDate, shots: shots };
+    }
+
+    function summarizeShotsByClub(shots) {
+      const grouped = {};
+      shots.forEach(s => {
+        if (!grouped[s.club]) grouped[s.club] = [];
+        grouped[s.club].push(s);
+      });
+
+      const clubs = {};
+      Object.entries(grouped).forEach(([clubName, list]) => {
+        const maxCarry = Math.max(...list.map(x => x.carry));
+        const cutoff = maxCarry * 0.65;
+        const cleanList = list.filter(x => x.carry >= cutoff);
+        const solid = cleanList.length > 0 ? cleanList : list;
+
+        const avgOf = (arr, field) => {
+          const vals = arr.map(x => x[field]).filter(v => !isNaN(v));
+          if (vals.length === 0) return null;
+          return vals.reduce((a, b) => a + b, 0) / vals.length;
+        };
+
+        const rawCarry = avgOf(list, 'carry');
+        const cleanCarry = avgOf(solid, 'carry');
+        const rawTotal = avgOf(list, 'total');
+        const cleanTotal = avgOf(solid, 'total');
+        const rawSmash = avgOf(list, 'smash');
+        const cleanSmash = avgOf(solid, 'smash');
+        const rawClubSpd = avgOf(list, 'clubSpd');
+        const cleanClubSpd = avgOf(solid, 'clubSpd');
+        const rawBallSpd = avgOf(list, 'ballSpd');
+        const cleanBallSpd = avgOf(solid, 'ballSpd');
+        const cleanLaunch = avgOf(solid, 'launch');
+        const cleanSpin = avgOf(solid, 'spin');
+
+        clubs[clubName] = {
+          shots: list.length,
+          cleanShots: solid.length,
+          maxCarry: Math.round(maxCarry * 10) / 10,
+          avgCarry: cleanCarry !== null ? Math.round(cleanCarry * 10) / 10 : null,
+          rawAvgCarry: rawCarry !== null ? Math.round(rawCarry * 10) / 10 : null,
+          avgTotal: cleanTotal !== null ? Math.round(cleanTotal * 10) / 10 : null,
+          rawAvgTotal: rawTotal !== null ? Math.round(rawTotal * 10) / 10 : null,
+          avgSmash: cleanSmash !== null ? Math.round(cleanSmash * 100) / 100 : null,
+          rawAvgSmash: rawSmash !== null ? Math.round(rawSmash * 100) / 100 : null,
+          avgClubSpd: cleanClubSpd !== null ? Math.round(cleanClubSpd * 10) / 10 : null,
+          rawAvgClubSpd: rawClubSpd !== null ? Math.round(rawClubSpd * 10) / 10 : null,
+          avgBallSpd: cleanBallSpd !== null ? Math.round(cleanBallSpd * 10) / 10 : null,
+          rawAvgBallSpd: rawBallSpd !== null ? Math.round(rawBallSpd * 10) / 10 : null,
+          avgLaunch: cleanLaunch !== null ? Math.round(cleanLaunch * 10) / 10 : null,
+          avgSpin: cleanSpin !== null ? Math.round(cleanSpin) : null
+        };
+      });
+      return clubs;
+    }
+
+    function handleRapsodoCsvFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      Promise.all(files.map(f => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve({ name: f.name, text: e.target.result });
+        reader.onerror = () => resolve({ name: f.name, text: '' });
+        reader.readAsText(f);
+      }))).then(results => {
+        // Group all shots across selected files by session date so same-day CSVs merge into 1 entry
+        const shotsByDate = {};
+        let parsedFileCount = 0;
+        let totalShotsParsed = 0;
+
+        results.forEach(item => {
+          const parsed = parseSingleRapsodoCsv(item.text, item.name);
+          if (!parsed) return;
+          parsedFileCount++;
+          totalShotsParsed += parsed.shots.length;
+          if (!shotsByDate[parsed.date]) shotsByDate[parsed.date] = [];
+          shotsByDate[parsed.date].push(...parsed.shots);
+        });
+
+        if (parsedFileCount === 0) {
+          showStatus('rapsodoImportStatus', 'Could not read Rapsodo shots. Make sure you selected an MLM2PRO session .CSV export.', true);
+          return;
+        }
+
+        const datesImported = Object.keys(shotsByDate).sort();
+        datesImported.forEach(dateStr => {
+          const clubSummary = summarizeShotsByClub(shotsByDate[dateStr]);
+          const sessionId = 'rap_' + dateStr;
+          const record = {
+            id: sessionId,
+            date: dateStr,
+            totalShots: shotsByDate[dateStr].length,
+            updatedAt: new Date().toISOString(),
+            clubs: clubSummary
+          };
+          const idx = rapsodoSessions.findIndex(s => s.date === dateStr || s.id === sessionId);
+          if (idx >= 0) rapsodoSessions[idx] = record;
+          else rapsodoSessions.unshift(record);
+        });
+
+        saveRapsodoSessions();
+        reportStorageFailures();
+        updateRapsodoBadge();
+        updateSyncInventoryText();
+
+        openGuidesScreen('rapsodo_live_matrix');
+        const dateLabel = datesImported.length === 1 ? datesImported[0] : `${datesImported.length} dates`;
+        showStatus(
+          'rapsodoImportStatus',
+          `✓ Imported ${totalShotsParsed} shot(s) from ${parsedFileCount} CSV file(s) (${dateLabel}) & queued GitHub sync!`,
+          false
+        );
+      });
+    }
+
+    function updateRapsodoBadge() {
+      const el = document.getElementById('rapsodoSessionCountBadge');
+      if (!el) return;
+      const n = rapsodoSessions.length;
+      el.textContent = `${n} session${n === 1 ? '' : 's'} stored`;
+    }
+
+    function setRapsodoMatrixRange(range) {
+      rapsodoMatrixRange = range;
+      renderSelectedGuide();
+    }
+
+    function deleteRapsodoSession(sessionId) {
+      const target = rapsodoSessions.find(s => s.id === sessionId);
+      if (!target) return;
+      if (!confirm(`Remove Rapsodo session from ${target.date} (${target.totalShots} shots)?`)) return;
+      rapsodoSessions = rapsodoSessions.filter(s => s.id !== sessionId);
+      saveRapsodoSessions();
+      reportStorageFailures();
+      updateRapsodoBadge();
+      updateSyncInventoryText();
+      openGuidesScreen(rapsodoSessions.length > 0 ? 'rapsodo_live_matrix' : 'bag_target_smash_guide');
+    }
+
+    function getClubSortRank(clubLabel) {
+      const low = String(clubLabel || '').toLowerCase();
+      if (low.startsWith('driver')) return 1;
+      if (low.startsWith('3-wood')) return 2;
+      if (low.startsWith('5-wood')) return 3;
+      if (low.startsWith('3-hybrid')) return 4;
+      if (low.startsWith('4-hybrid')) return 5;
+      if (low.startsWith('5-hybrid')) return 6;
+      const ironM = low.match(/^([3-9])-iron/);
+      if (ironM) return 10 + Number(ironM[1]);
+      if (low.startsWith('pw')) return 25;
+      if (low.startsWith('aw') || low.startsWith('gw')) return 26;
+      if (low.startsWith('sw')) return 27;
+      if (low.startsWith('lw')) return 28;
+      return 50;
+    }
+
+    function renderRapsodoMatrixCard(container) {
+      const useClean = document.getElementById('rapsodoFilterMishits')?.checked !== false;
+      const sorted = [...rapsodoSessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      let filtered = sorted;
+      if (rapsodoMatrixRange === 'last5') {
+        filtered = sorted.slice(0, 5);
+      } else if (rapsodoMatrixRange === 'last30d') {
+        const cutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+        filtered = sorted.filter(s => (s.date || '') >= cutoff);
+      }
+
+      // Aggregate weighted averages across the filtered sessions
+      const clubAgg = {};
+      filtered.forEach(sess => {
+        Object.entries(sess.clubs || {}).forEach(([clubName, stats]) => {
+          if (!clubAgg[clubName]) {
+            clubAgg[clubName] = {
+              totalShots: 0,
+              countedShots: 0,
+              maxCarry: 0,
+              carrySum: 0, carryN: 0,
+              totalSum: 0, totalN: 0,
+              smashSum: 0, smashN: 0,
+              spdSum: 0, spdN: 0
+            };
+          }
+          const a = clubAgg[clubName];
+          const nTotal = Number(stats.shots || 0);
+          const nClean = Number(stats.cleanShots || nTotal);
+          const weight = useClean ? nClean : nTotal;
+
+          a.totalShots += nTotal;
+          a.countedShots += weight;
+          if (Number(stats.maxCarry) > a.maxCarry) a.maxCarry = Number(stats.maxCarry);
+
+          const cVal = useClean ? stats.avgCarry : (stats.rawAvgCarry ?? stats.avgCarry);
+          if (cVal !== null && cVal !== undefined && weight > 0) {
+            a.carrySum += Number(cVal) * weight;
+            a.carryN += weight;
+          }
+
+          const tVal = useClean ? stats.avgTotal : (stats.rawAvgTotal ?? stats.avgTotal);
+          if (tVal !== null && tVal !== undefined && weight > 0) {
+            a.totalSum += Number(tVal) * weight;
+            a.totalN += weight;
+          }
+
+          const smVal = useClean ? stats.avgSmash : (stats.rawAvgSmash ?? stats.avgSmash);
+          if (smVal !== null && smVal !== undefined && weight > 0) {
+            a.smashSum += Number(smVal) * weight;
+            a.smashN += weight;
+          }
+
+          const spVal = useClean ? stats.avgClubSpd : (stats.rawAvgClubSpd ?? stats.avgClubSpd);
+          if (spVal !== null && spVal !== undefined && weight > 0) {
+            a.spdSum += Number(spVal) * weight;
+            a.spdN += weight;
+          }
+        });
+      });
+
+      const clubNames = Object.keys(clubAgg).sort((a, b) => getClubSortRank(a) - getClubSortRank(b) || a.localeCompare(b));
+
+      let tableHtml = '';
+      if (clubNames.length === 0) {
+        tableHtml = `<div style="text-align:center; color:#9ca3af; padding:16px; font-size:12.5px;">No shots in this date range yet.</div>`;
+      } else {
+        const rowsHtml = clubNames.map(cName => {
+          const a = clubAgg[cName];
+          const carryStr = a.carryN > 0 ? `${Math.round(a.carrySum / a.carryN)} yds` : '--';
+          const totalStr = a.totalN > 0 ? `${Math.round(a.totalSum / a.totalN)} yds` : '--';
+          const maxStr = a.maxCarry > 0 ? `${Math.round(a.maxCarry)}` : '--';
+          const smashStr = a.smashN > 0 ? (a.smashSum / a.smashN).toFixed(2) : '--';
+          const spdStr = a.spdN > 0 ? `${(a.spdSum / a.spdN).toFixed(1)}` : '--';
+          const shotTag = useClean && a.countedShots < a.totalShots
+            ? `${a.countedShots}/${a.totalShots}`
+            : `${a.totalShots}`;
+          return `
+            <tr>
+              <td>${escapeHtml(cName)} <span style="font-size:10px; color:#86efac; font-weight:600;">(${shotTag})</span></td>
+              <td class="smash-cell">${smashStr}</td>
+              <td class="carry-cell">${carryStr}</td>
+              <td>${totalStr}</td>
+              <td>${maxStr}</td>
+              <td>${spdStr}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tableHtml = `
+          <div class="table-scroll-wrap">
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>Club (Shots)</th>
+                  <th>Smash</th>
+                  <th>Avg Carry</th>
+                  <th>Avg Total</th>
+                  <th>Max</th>
+                  <th>Speed</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const sessionsListHtml = sorted.slice(0, 20).map(s => {
+        const clubSummaryText = Object.entries(s.clubs || {})
+          .sort((a, b) => getClubSortRank(a[0]) - getClubSortRank(b[0]))
+          .map(([cn, st]) => {
+            const cAvg = useClean ? st.avgCarry : (st.rawAvgCarry ?? st.avgCarry);
+            return `${cn.split(' (')[0]}: ${cAvg ? Math.round(cAvg) + 'y' : '--'} (${st.shots})`;
+          })
+          .join(' · ');
+        return `
+          <div class="rap-session-item">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:800; color:#f0fdf4;">📅 ${escapeHtml(s.date)} · ${s.totalShots} shots</div>
+              <div style="font-size:11.5px; color:#a7f3d0; margin-top:2px; line-height:1.35;">${escapeHtml(clubSummaryText)}</div>
+            </div>
+            <button type="button" class="del-btn" style="flex-shrink:0;" onclick="deleteRapsodoSession('${escapeHtml(s.id)}')">Delete</button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="guide-card-shell">
+          <div class="guide-header-block">
+            <div>
+              <div class="guide-main-title">📡 Rapsodo MLM2PRO Practice Matrix</div>
+              <div class="guide-sub-meta">Showing ${filtered.length} of ${sorted.length} saved session(s) · ${useClean ? 'Mishits filtered out' : 'All shots included'}</div>
+            </div>
+          </div>
+
+          <div class="rapsodo-range-bar">
+            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'last5' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last5')">Last 5 Sessions</button>
+            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'last30d' ? 'active' : ''}" onclick="setRapsodoMatrixRange('last30d')">Last 30 Days</button>
+            <button type="button" class="rap-range-btn ${rapsodoMatrixRange === 'all' ? 'active' : ''}" onclick="setRapsodoMatrixRange('all')">All Time (${sorted.length})</button>
+          </div>
+
+          ${tableHtml}
+
+          <details class="guide-note-item" open style="margin-top:10px;">
+            <summary class="guide-note-summary">
+              <span>📋 Daily Rapsodo Session Log</span>
+              <span style="color:#34d399; font-size:12px;">${sorted.length} total</span>
+            </summary>
+            <div class="guide-note-body">
+              ${sessionsListHtml}
+            </div>
+          </details>
+        </div>
+      `;
     }
 
     /* ================= GOLF VIDEOS VAULT ================= */
@@ -3127,6 +3770,7 @@
       populateClubDropdowns();
       renderWelcomeCourses();
       checkOpenRoundStatus();
+      updateRapsodoBadge();
 
       if (getGhToken()) {
         setGhPillState("synced", "Synced ✓");
@@ -3435,6 +4079,7 @@
 
     /* ================= PRACTICE GUIDES SCREEN ================= */
     function openGuidesScreen(preferredKey) {
+      updateRapsodoBadge();
       const all = getAllGuides();
       const sel = document.getElementById('guideSelector');
       const prevVal = preferredKey || sel.value;
@@ -3459,6 +4104,11 @@
       const container = document.getElementById('activeGuideContent');
       if (!g) {
         container.innerHTML = '';
+        return;
+      }
+
+      if (g.isRapsodoMatrix) {
+        renderRapsodoMatrixCard(container);
         return;
       }
 
@@ -3993,7 +4643,7 @@
             if (!state.avgTimer) {
               state.avgTimer = setTimeout(() => finishAveragedLock(state), GPS_AVERAGING_WINDOW_MS);
             }
-            const n = state.samples.length;
+            const n = st.samples.length;
             lockText.textContent = `🛰️ Averaging ${n} fix${n === 1 ? '' : 'es'} (best ±${state.bestFix.accFt} ft)...`;
             overrideBtn.style.display = 'inline-block';
             overrideBtn.textContent = 'Use Now';
@@ -4651,6 +5301,42 @@
       showScreen('welcomeScreen');
     }
 
+    function getRapsodoCarryMapForBag() {
+      const useClean = document.getElementById('rapsodoFilterMishits')?.checked !== false;
+      const sorted = [...rapsodoSessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const recent = sorted.slice(0, 5); // Last 5 Rapsodo sessions
+      const agg = {};
+
+      recent.forEach(sess => {
+        Object.entries(sess.clubs || {}).forEach(([rawName, stats]) => {
+          // Strip optional brand/model suffix like "Driver (Big Bertha)" -> "Driver"
+          const baseName = rawName.split(' (')[0].trim();
+          // Re-attach loft degree if it matched a bag club like "PW (43°)"
+          const matchedBag = CLUB_LIST.find(c =>
+            c.toLowerCase() === rawName.toLowerCase() ||
+            c.split(' (')[0].toLowerCase() === baseName.toLowerCase()
+          ) || baseName;
+
+          const nTotal = Number(stats.shots || 0);
+          const nClean = Number(stats.cleanShots || nTotal);
+          const weight = useClean ? nClean : nTotal;
+          const cVal = useClean ? stats.avgCarry : (stats.rawAvgCarry ?? stats.avgCarry);
+
+          if (cVal !== null && cVal !== undefined && weight > 0) {
+            if (!agg[matchedBag]) agg[matchedBag] = { sum: 0, n: 0 };
+            agg[matchedBag].sum += Number(cVal) * weight;
+            agg[matchedBag].n += weight;
+          }
+        });
+      });
+
+      const out = {};
+      Object.entries(agg).forEach(([club, v]) => {
+        if (v.n > 0) out[club] = Math.round(v.sum / v.n);
+      });
+      return { map: out, sessionCount: recent.length, useClean: useClean };
+    }
+
     function openClubMatrix() {
       const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
       const roundsToAnalyze = [];
@@ -4663,16 +5349,29 @@
         roundsToAnalyze.push({ label: "--", holes: null });
       }
 
+      const rapData = getRapsodoCarryMapForBag();
+      const subEl = document.getElementById('clubMatrixSub');
+      if (subEl) {
+        subEl.textContent = rapData.sessionCount > 0
+          ? `On-Course GPS Total Avg vs. Rapsodo Carry (Last ${rapData.sessionCount} session${rapData.sessionCount === 1 ? '' : 's'})`
+          : `On-Course GPS Total Avg · Import a Rapsodo .CSV in Practice Guides to populate Rapsodo Carry`;
+      }
+
       const tbl = document.getElementById('clubMatrixTable');
-      let headHtml = `<tr><th>Club</th>`;
+      let headHtml = `<tr>
+        <th>Club</th>
+        <th class="col-gps-avg">GPS Avg</th>
+        <th class="col-rap-carry">Rapsodo<br>Carry</th>`;
       roundsToAnalyze.forEach((r, i) => {
-        headHtml += `<th class="${i === 0 ? 'col-curr' : ''}">${r.label}</th>`;
+        headHtml += `<th class="${i === 0 && activeRound ? 'col-curr' : ''}">${r.label}</th>`;
       });
       headHtml += `</tr>`;
 
       let bodyHtml = '';
       CLUB_LIST.forEach(club => {
-        bodyHtml += `<tr><td>${club}</td>`;
+        const allGpsDists = [];
+        let roundCellsHtml = '';
+
         roundsToAnalyze.forEach((r, i) => {
           let avgStr = '--';
           if (r.holes) {
@@ -4685,11 +5384,23 @@
             if (dists.length > 0) {
               const avg = Math.round(dists.reduce((a, b) => a + b, 0) / dists.length);
               avgStr = `${avg}`;
+              allGpsDists.push(...dists);
             }
           }
-          bodyHtml += `<td class="${i === 0 ? 'col-curr' : ''}">${avgStr}</td>`;
+          roundCellsHtml += `<td class="${i === 0 && activeRound ? 'col-curr' : ''}">${avgStr}</td>`;
         });
-        bodyHtml += `</tr>`;
+
+        const gpsAvgStr = allGpsDists.length > 0
+          ? `${Math.round(allGpsDists.reduce((a, b) => a + b, 0) / allGpsDists.length)}`
+          : '--';
+        const rapCarryStr = rapData.map[club] !== undefined ? `${rapData.map[club]}` : '--';
+
+        bodyHtml += `<tr>
+          <td>${club}</td>
+          <td class="col-gps-avg">${gpsAvgStr}</td>
+          <td class="col-rap-carry">${rapCarryStr}</td>
+          ${roundCellsHtml}
+        </tr>`;
       });
 
       tbl.innerHTML = `<thead>${headHtml}</thead><tbody>${bodyHtml}</tbody>`;
@@ -4799,12 +5510,13 @@
       const customCount = Object.keys(customCourses).length;
       const guideCount = Object.keys(getAllGuides()).length;
       const videoCount = savedVideos.length;
+      const rapCount = rapsodoSessions.length;
       const gpsCount = Object.values(courseGpsGrids).reduce((total, grid) => {
         return total + (grid && typeof grid === 'object' ? Object.keys(grid).length : 0);
       }, 0);
       const hist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
       document.getElementById('syncInventoryInfo').textContent =
-        `Stored on device: ${customCount} custom course(s) · ${guideCount} guide(s) · ${videoCount} video(s) · ${gpsCount} GPS hole(s) · ${hist.length} saved round(s)`;
+        `Stored on device: ${customCount} custom course(s) · ${guideCount} guide(s) · ${rapCount} Rapsodo session(s) · ${videoCount} video(s) · ${gpsCount} GPS hole(s) · ${hist.length} round(s)`;
     }
 
     function showStatus(elId, msg, isError) {
@@ -4841,13 +5553,14 @@
 
       return {
         app: "golf-scorecard",
-        version: "4.7",
+        version: "4.8",
         exportedAt: new Date().toISOString(),
         includesPhotos: includePhotos,
         customCourses: courses,
         customPhotoOverrides: photos,
         courseGpsGrids: courseGpsGrids,
         customGuides: customGuides,
+        rapsodoSessions: rapsodoSessions,
         savedVideos: videosOut,
         roundHistory: hist,
         deletedRounds: loadDeletedRounds(),
@@ -5076,7 +5789,6 @@
       return list.length > max ? `${shown}; +${list.length - max} more` : shown;
     }
 
-    // Silent merge used both by manual import and by background GitHub pull
     function mergeSyncJsonSilently(rawText, skipGhPush) {
       importProblems = [];
       importNotes = [];
@@ -5096,7 +5808,7 @@
         throw new Error("Unrecognized course, guide, or sync format.");
       }
 
-      let coursesAdded = 0, guidesAdded = 0, videosAdded = 0, gpsChanged = 0;
+      let coursesAdded = 0, guidesAdded = 0, videosAdded = 0, rapsodoAdded = 0, gpsChanged = 0;
       let roundsAdded = 0, roundsUpdated = 0, roundsRemoved = 0;
       let activeRestored = false;
       let lastImportedGuideKey = null;
@@ -5120,7 +5832,8 @@
         saveCustomGuides(true);
       }
       else if (parsed.customCourses || parsed.roundHistory || parsed.activeRound || parsed.customPhotoOverrides ||
-               parsed.customGuides || parsed.savedVideos || parsed.holeGpsGridData || parsed.courseGpsGrids || parsed.deletedRounds) {
+               parsed.customGuides || parsed.rapsodoSessions || parsed.savedVideos || parsed.holeGpsGridData ||
+               parsed.courseGpsGrids || parsed.deletedRounds) {
 
         if (parsed.customCourses && typeof parsed.customCourses === 'object') {
           Object.entries(parsed.customCourses).forEach(([k, cObj]) => {
@@ -5136,6 +5849,23 @@
             if (normG) putGuide(normG);
           });
           saveCustomGuides(true);
+        }
+
+        if (Array.isArray(parsed.rapsodoSessions)) {
+          parsed.rapsodoSessions.forEach(s => {
+            if (!s || typeof s !== 'object' || !s.date || !s.clubs) return;
+            const sid = sanitizeKey(s.id || ('rap_' + s.date));
+            const idx = rapsodoSessions.findIndex(x => x.id === sid || x.date === s.date);
+            if (idx < 0) {
+              rapsodoSessions.push(Object.assign({}, s, { id: sid }));
+              rapsodoAdded++;
+            } else if ((s.updatedAt || '') > (rapsodoSessions[idx].updatedAt || '')) {
+              rapsodoSessions[idx] = Object.assign({}, s, { id: sid });
+              rapsodoAdded++;
+            }
+          });
+          saveRapsodoSessions(true);
+          updateRapsodoBadge();
         }
 
         if (Array.isArray(parsed.savedVideos)) {
@@ -5277,6 +6007,7 @@
       const parts = [];
       if (coursesAdded > 0) parts.push(`${coursesAdded} course(s)`);
       if (guidesAdded > 0) parts.push(`${guidesAdded} guide(s)`);
+      if (rapsodoAdded > 0) parts.push(`${rapsodoAdded} Rapsodo session(s)`);
       if (videosAdded > 0) parts.push(`${videosAdded} video(s)`);
       if (roundsAdded > 0) parts.push(`${roundsAdded} new round(s)`);
       if (roundsUpdated > 0) parts.push(`${roundsUpdated} round(s) updated`);
